@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGO'S BLACKHOLE DOMAIN</title>
+  <style>
+    :root {
+      --bg-main: #09090d;
+      --bg-card: #12121a;
+      --bg-sidebar: #0e0e15;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f6f7fb;
+      --bg-card: #ffffff;
+      --bg-sidebar: #eef0f6;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.1);
+      --border: rgba(17, 24, 39, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background-color: color-mix(in srgb, var(--bg-main) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--text-main);
+      background-color: var(--accent-soft);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Layout with Side Line / Panel */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      min-height: calc(100vh - 64px);
+    }
+
+    main {
+      padding: 32px 24px 64px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--accent-soft), transparent);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    section {
+      margin-bottom: 40px;
+      scroll-margin-top: 84px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Right Side Line / Future Additions */
+    aside.side-line {
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      padding: 24px 18px;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+
+    .side-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .side-slot {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .side-slot strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside.side-line {
+        position: static;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AGO'S <span>BLACKHOLE</span> DOMAIN</div>
+    <nav>
+      <a href="#novels-art">NOVELS ART</a>
+      <a href="#fan-arts">FAN ARTS</a>
+      <a href="#news">NEWS OF OUR PLATFORMS</a>
+      <a href="#support-us">SUPPORT US</a>
+      <a href="#team-improvements">OUR TEAM WORK IMPROVEMENTS</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button">☀️ Light Mode</button>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="hero">
+        <h1>AGO'S BLACKHOLE DOMAIN</h1>
+        <p>
+          Experimental hub for our original novels, character and scene art, fan creations,
+          platform updates, community support, and team workflow improvements.
+        </p>
+      </div>
+
+      <section id="novels-art">
+        <h2 class="section-title">NOVELS ART</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Novel Title — Chapter 01 Art</h3>
+            <p>Placeholder for cover art, chapter illustrations, and story teasers.</p>
+            <span class="tag">Draft / Coming Soon</span>
+          </div>
+          <div class="card">
+            <h3>Character & World Concept</h3>
+            <p>Placeholder for key character sheets, lore visuals, and atmosphere studies.</p>
+            <span class="tag">Novels Archive</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="fan-arts">
+        <h2 class="section-title">FAN ARTS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Community Showcase #01</h3>
+            <p>Placeholder for fan illustrations submitted by supporters and readers.</p>
+            <span class="tag">Fan Spotlight</span>
+          </div>
+          <div class="card">
+            <h3>Submit Your Fan Art</h3>
+            <p>Future spot for submission rules, credits, and featured gallery pieces.</p>
+            <span class="tag">Open Soon</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="news">
+        <h2 class="section-title">NEWS OF OUR PLATFORMS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Channel & Social Updates</h3>
+            <p>Placeholder for new releases, announcements, and links across our platforms.</p>
+            <span class="tag">Announcement</span>
+          </div>
+          <div class="card">
+            <h3>Milestone & Release Log</h3>
+            <p>Track upcoming chapters, art drops, and studio updates in one place.</p>
+            <span class="tag">Updates</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="support-us">
+        <h2 class="section-title">SUPPORT US</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>How to Support</h3>
+            <p>Placeholder for ways to support the project—sharing, feedback, or future perks.</p>
+            <span class="tag">Community</span>
+          </div>
+          <div class="card">
+            <h3>Supporter Credits</h3>
+            <p>Reserved space for thanking early supporters and contributors.</p>
+            <span class="tag">Future Slot</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="team-improvements">
+        <h2 class="section-title">OUR TEAM WORK IMPROVEMENTS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Pipeline & Workflow Notes</h3>
+            <p>Placeholder for how the team improves speed, quality, and coordination.</p>
+            <span class="tag">Internal Log</span>
+          </div>
+          <div class="card">
+            <h3>Upcoming Upgrades</h3>
+            <p>Track tools, art standards, and writing/production improvements.</p>
+            <span class="tag">In Progress</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side-line" aria-label="Future additions sidebar">
+      <div class="side-title">Side Line // Future Slots</div>
+      <div class="side-slot">
+        <strong>Slot 01 — Quick Links</strong>
+        Reserved for future quick-jump links, pinned updates, or social badges.
+      </div>
+      <div class="side-slot">
+        <strong>Slot 02 — Live Status</strong>
+        Reserved for current chapter/art progress or active event status.
+      </div>
+      <div class="side-slot">
+        <strong>Slot 03 — Extra Widgets</strong>
+        Reserved for future tools we add as the domain evolves.
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    AGO'S BLACKHOLE DOMAIN — Experimental Build v0.1
+  </footer>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+
+    function updateButtonLabel() {
+      const isDark = htmlEl.getAttribute("data-theme") === "dark";
+      toggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const current = htmlEl.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      htmlEl.setAttribute("data-theme", next);
+      updateButtonLabel();
+    });
+
+    updateButtonLabel();
+  </script>
+</body>
+</html>
