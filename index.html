@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGO'S BLACKHOLE DOMAIN</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #09090d;
+      --bg-card: #12121a;
+      --bg-sidebar: #0b0c12;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --border: rgba(255, 255, 255, 0.09);
+      --hf-outline-color: #8b5cf6;
+      --danger: #ef4444;
+      --success: #10b981;
+      --bg-mobile-url: url("bg-mobile.jpg");
+      --bg-desktop-url: url("bg-desktop.jpg");
+      --bg-active-url: var(--bg-mobile-url);
+      --bg-size-mode: cover;
+      --bg-pos-mode: center top;
+      --bg-overlay: rgba(9, 9, 13, 0.52);
+      --banner-bg-image: none;
+      --header-bg-image: none;
+      --footer-bg-image: none;
+      --card-alpha: 72%;
+      --section-alpha: 34%;
+      --radius-card: 14px;
+      --bubble-bg: var(--bg-main);
+      --bubble-text: var(--text-main);
+      --bubble-alpha: 55%;
+      --bubble-blur: 8px;
+      --bubble-font: Cairo, system-ui, sans-serif;
+      --bubble-font-size: 1rem;
+    }
+    [data-theme="light"] {
+      --bg-main: #f6f7fb;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f3f9;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.1);
+      --border: rgba(17, 24, 39, 0.1);
+      --bg-overlay: rgba(246, 247, 251, 0.58);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, textarea, select, [tabindex], div, span, h1, h2, h3, h4, p, li, section, aside, footer, header {
+      -webkit-tap-highlight-color: transparent;
+    }
+    *:focus {
+      outline: none !important;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: none !important;
+    }
+    button, .chip-btn, .card-link, nav.section-strip a, .drawer-nav-item, .x-avatar, .x-banner {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+    body {
+      font-family: Cairo, system-ui, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      max-width: 100%;
+      overflow-x: clip;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body.drawer-locked {
+      overflow: hidden;
+    }
+
+    .viewport-bg-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--bg-main);
+      background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-active-url);
+      background-size: var(--bg-size-mode);
+      background-position: var(--bg-pos-mode);
+      background-repeat: no-repeat;
+      transform: translateZ(0);
+    }
+    @media (max-width: 980px) {
+      .viewport-bg-layer {
+        background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-mobile-url) !important;
+        background-size: var(--bg-size-mode, cover);
+        background-position: var(--bg-pos-mode, center top);
+      }
+    }
+    @media (min-width: 981px) {
+      .viewport-bg-layer {
+        background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-desktop-url) !important;
+      }
+    }
+
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 260;
+      background: radial-gradient(circle at top, rgba(139, 92, 246, 0.22), rgba(9, 9, 13, 0.84) 75%);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+      overflow: hidden;
+      opacity: 1; visibility: visible;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .auth-gate.hidden {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .auth-box {
+      max-height: 90dvh; overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background-color: #14141e;
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 26px 22px; width: min(100%, 410px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      position: relative; z-index: 265;
+    }
+    [data-theme="light"] .auth-box {
+      background-color: #ffffff;
+    }
+    .pass-wrap {
+      position: relative; display: flex; align-items: center;
+    }
+    .pass-wrap input { padding-right: 60px; }
+    .pass-toggle-btn {
+      position: absolute; right: 8px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); font-size: 0.72rem; font-weight: 700;
+      padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .auth-inline-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: -4px 0 10px; font-size: 0.78rem;
+    }
+    .link-text-btn {
+      background: none; border: none; color: var(--accent); font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0;
+    }
+    .google-btn {
+      width: 100%; background-color: #ffffff; color: #1f2937;
+      border: 1px solid rgba(0,0,0,0.16); padding: 10px 12px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .google-btn:hover { background-color: #f9fafb; }
+    .privacy-note {
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+      background-color: rgba(9, 9, 13, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;
+    }
+    [data-theme="light"] .privacy-note {
+      background-color: #f3f4f6;
+    }
+    .auth-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); background-color: var(--accent-soft);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .auth-box h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .auth-box p.auth-sub { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px; }
+    .auth-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .auth-success { color: var(--success); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .auth-submit {
+      width: 100%; background-color: var(--accent); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 4px;
+    }
+    .auth-switch-btn {
+      width: 100%; background-color: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .auth-divider { text-align: center; margin: 14px 0; font-size: 0.78rem; color: var(--text-muted); }
+    .guest-btn {
+      width: 100%; background-color: transparent; color: var(--text-main);
+      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .cache-fix-btn {
+      width: 100%; background-color: transparent; color: var(--text-muted);
+      border: none; padding: 6px; font-size: 0.76rem; text-decoration: underline; cursor: pointer; margin-top: 8px;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky; top: 0; left: 0; right: 0; z-index: 60;
+      background-color: rgba(9, 9, 13, 0.92);
+      background-image: linear-gradient(rgba(9, 9, 13, 0.55), rgba(9, 9, 13, 0.65)), var(--header-bg-image, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-bottom: 2px solid color-mix(in srgb, var(--hf-outline-color, var(--accent)) 75%, var(--border));
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 1px 0 color-mix(in srgb, var(--hf-outline-color, var(--accent)) 35%, transparent);
+      padding: 8px 12px 10px;
+      width: 100%; max-width: 100vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] header {
+      background-color: rgba(246, 247, 251, 0.94);
+      background-image: linear-gradient(rgba(246, 247, 251, 0.68), rgba(246, 247, 251, 0.78)), var(--header-bg-image, none);
+    }
+    .header-left {
+      display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0;
+    }
+    .header-avatar-trigger {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background-color: var(--accent-soft); color: var(--accent);
+      font-weight: 800; font-size: 0.82rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; flex-shrink: 0;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .header-avatar-trigger:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .header-avatar-trigger:active { transform: scale(0.92); }
+    .header-avatar-trigger img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+
+    .brand {
+      font-weight: 800; letter-spacing: 0.02em; font-size: 0.82rem; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand span { color: var(--accent); display: inline-block; animation: bhdBrandShift 3.6s ease-in-out infinite; }
+
+    .bg-quick-btn {
+      border: 1px solid var(--border);
+      background-color: rgba(18, 18, 26, 0.76);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+    }
+    .bg-quick-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .header-actions {
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; max-width: 100%;
+    }
+    .user-pill {
+      display: none; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 700;
+      padding: 4px 7px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .user-pill.visible { display: inline-flex; }
+
+    .theme-btn, .admin-btn, .auth-header-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main); padding: 4px 6px; border-radius: 8px;
+      font-size: 0.65rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .theme-btn:active, .admin-btn:active, .auth-header-btn:active { transform: scale(0.95); }
+    .admin-btn { display: none; }
+    .admin-btn.can-edit-visible { display: inline-flex; align-items: center; gap: 4px; }
+    .admin-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+
+    nav.section-strip {
+      width: 100%; max-width: 100%; order: 10;
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    nav.section-strip::-webkit-scrollbar { display: none; }
+    nav.section-strip a {
+      text-decoration: none; color: var(--text-muted); font-size: 0.7rem;
+      font-weight: 700; padding: 5px 8px; border-radius: 8px;
+      white-space: nowrap; flex-shrink: 0;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+    nav.section-strip a:hover, nav.section-strip a:focus-visible { color: var(--text-main); background-color: var(--accent-soft); }
+
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      align-items: start; width: 100%; max-width: 100%;
+    }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 140;
+      background: rgba(0, 0, 0, 0.58);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1; visibility: visible; pointer-events: auto;
+    }
+
+    aside.profile-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 150;
+      width: min(84vw, 315px); max-width: 315px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+      overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 24px;
+      transform: translate3d(-100%, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.22, 0.8, 0.36, 1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    aside.profile-drawer.open { transform: translate3d(0, 0, 0); }
+    aside.profile-drawer.dragging { transition: none; }
+
+    @media (min-width: 1140px) {
+      .layout { grid-template-columns: 280px minmax(0, 1fr); }
+      .drawer-backdrop { display: none !important; }
+      aside.profile-drawer {
+        position: sticky; top: 82px; left: auto; bottom: auto; z-index: 20;
+        width: auto; max-width: none;
+        min-height: calc(100vh - 82px);
+        box-shadow: none;
+        transform: none !important;
+        transition: none !important;
+      }
+      #closeDrawerBtn, #headerAvatarBtn { display: none; }
+    }
+
+    .x-banner {
+      height: 98px;
+      background-color: var(--bg-card);
+      background-image: var(--banner-bg-image), linear-gradient(125deg, var(--accent), #09090d);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      position: relative;
+      display: flex; align-items: flex-start; justify-content: flex-end; gap: 6px; padding: 10px;
+      cursor: zoom-in;
+    }
+    .banner-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(9, 9, 13, 0.66);
+      color: #fff; height: 28px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 0 9px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      z-index: 2;
+    }
+    .drawer-close-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(9, 9, 13, 0.66);
+      color: #fff; width: 28px; height: 28px; border-radius: 50%;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+    .x-profile-body { padding: 0 16px 14px; }
+    .x-avatar-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-top: -33px; margin-bottom: 10px;
+      position: relative; z-index: 2;
+    }
+    .x-avatar {
+      width: 68px; height: 68px; border-radius: 50%;
+      background-color: var(--bg-card); color: var(--accent);
+      border: 3px solid var(--bg-sidebar);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.35rem; overflow: hidden; flex-shrink: 0;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .x-avatar:hover { transform: scale(1.04); border-color: var(--accent); }
+    .x-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .x-avatar-edit-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main); font-size: 0.75rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .prof-field-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .prof-inline-btn {
+      border: 1px solid var(--border); background-color: var(--bg-card);
+      color: var(--text-muted); border-radius: 7px; padding: 2px 7px;
+      font-size: 0.68rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      line-height: 1.3; transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .prof-inline-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .x-display-name { font-size: 1.08rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .x-verified-dot { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background-color: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 900; }
+    .x-handle { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+    .x-bio { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px; flex: 1 1 auto; }
+    .x-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); margin-bottom: 12px; }
+    .profile-role { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); }
+    .edit-profile-btn { border: 1px solid var(--border); background-color: var(--bg-card); color: var(--text-main); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .edit-profile-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .drawer-nav-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .drawer-nav-item { display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: var(--text-main); font-size: 0.82rem; font-weight: 700; padding: 8px 11px; border-radius: 10px; transition: background-color 0.14s ease; }
+    .drawer-nav-item:hover { background-color: var(--accent-soft); }
+    .drawer-slots-header { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin-bottom: 8px; font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .drawer-slots-actions { display: inline-flex; gap: 4px; align-items: center; }
+    .drawer-slots { padding: 0 16px; }
+    .profile-slot {
+      background-color: var(--bg-card); border: 1px dashed var(--border); border-radius: 11px; padding: 10px 12px;
+      margin-bottom: 10px; font-size: 0.78rem; color: var(--text-muted); position: relative;
+      transition: transform 0.2s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .profile-slot:hover { transform: translateX(3px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+    .profile-slot strong { display: block; color: var(--text-main); font-size: 0.82rem; margin-bottom: 2px; padding-right: 54px; }
+
+    main { padding: 18px 14px 110px; max-width: 1060px; width: 100%; margin: 0 auto; }
+    .hero {
+      background-color: color-mix(in srgb, var(--bg-card) var(--card-alpha, 72%), transparent);
+      backdrop-filter: blur(var(--bubble-blur, 8px));
+      -webkit-backdrop-filter: blur(var(--bubble-blur, 8px));
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px; margin-bottom: 16px;
+      background-image: linear-gradient(rgba(9, 9, 13, 0.45), rgba(9, 9, 13, 0.65)), var(--hero-bg-image, none);
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      animation: bhdFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+    .hero:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 22px color-mix(in srgb, var(--accent) 18%, transparent); }
+    [data-theme="light"] .hero { background-image: linear-gradient(rgba(246, 247, 251, 0.62), rgba(246, 247, 251, 0.78)), var(--hero-bg-image, none); }
+    .hero h1 { font-size: var(--hero-title-size, clamp(1.5rem, 3.8vw, 2.4rem)); margin-bottom: 8px; }
+    .hero p { font-size: var(--hero-desc-size, 1rem); color: var(--text-muted); max-width: 680px; }
+
+    /* Animated Progress Bars */
+    .progress-tracker {
+      background-color: color-mix(in srgb, var(--bg-card) var(--section-alpha, 34%), transparent);
+      backdrop-filter: blur(var(--bubble-blur, 8px));
+      -webkit-backdrop-filter: blur(var(--bubble-blur, 8px));
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px; margin-bottom: 18px;
+      animation: bhdFadeUp 0.65s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .progress-list { display: grid; gap: 10px; margin-top: 10px; }
+    .progress-item {
+      background-color: var(--bubble-bg-rgba, color-mix(in srgb, var(--bubble-bg, var(--bg-main)) var(--bubble-alpha, 55%), transparent));
+      border: 1px solid var(--border); border-radius: max(6px, calc(var(--radius-card) - 2px)); padding: 10px 12px; position: relative;
+    }
+    .progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; margin-bottom: 6px; }
+    .progress-controls { display: inline-flex; gap: 4px; align-items: center; }
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+    [data-theme="light"] .progress-track { background: rgba(17, 24, 39, 0.1); }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #22d3ee, var(--accent)) !important;
+      background-size: 200% 100% !important;
+      animation: bhdProgressFlow 3s linear infinite;
+      transition: width 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .explorer-bar {
+      background-color: color-mix(in srgb, var(--bg-card) var(--card-alpha, 72%), transparent);
+      backdrop-filter: blur(var(--bubble-blur, 8px));
+      -webkit-backdrop-filter: blur(var(--bubble-blur, 8px));
+      border: 1px solid var(--border); border-radius: var(--radius-card);
+      padding: 12px; margin-bottom: 18px; width: 100%; max-width: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+      animation: bhdFadeUp 0.6s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .explorer-bar.hidden-by-design { display: none !important; }
+    @media (max-width: 980px) {
+      .explorer-bar:not(.hidden-by-design) { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+      .search-row, .filter-chips { display: flex !important; visibility: visible !important; width: 100%; }
+    }
+    .search-row { display: flex; gap: 8px; align-items: center; width: 100%; }
+    .search-input { flex: 1 1 auto; width: 100%; min-width: 0; background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-family: inherit; font-size: 0.85rem; }
+    .search-input:focus { border-color: var(--accent); }
+    .clear-search-btn { flex-shrink: 0; border: 1px solid var(--border); background: transparent; color: var(--text-muted); padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; width: 100%; }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip-btn { border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-muted); padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease; }
+    .chip-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); animation: bhdGlowPulse 2.8s ease-in-out infinite; }
+
+    section {
+      margin-bottom: 20px; scroll-margin-top: 96px;
+      background-color: color-mix(in srgb, var(--bg-card) var(--section-alpha, 34%), transparent);
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px;
+      width: 100%; max-width: 100%;
+      animation: bhdFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    section:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    section.filtered-out, .card.filtered-out { display: none !important; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .section-title { font-size: 1.08rem; font-weight: 700; padding-left: 12px; border-left: 4px solid var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+    .card {
+      background-color: var(--bubble-bg-rgba, color-mix(in srgb, var(--bubble-bg, var(--bg-main)) var(--bubble-alpha, 55%), transparent));
+      backdrop-filter: blur(var(--bubble-blur, 8px));
+      -webkit-backdrop-filter: blur(var(--bubble-blur, 8px));
+      color: var(--bubble-text, var(--text-main));
+      font-family: var(--bubble-font);
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px;
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease !important;
+    }
+    .card::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+      transform: translateX(-120%) skewX(-18deg); pointer-events: none; z-index: 1;
+    }
+    .card.bubble-hidden-by-count { display: none !important; }
+    .card:hover { transform: translateY(-5px) scale(1.01) !important; border-color: var(--accent) !important; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .card:hover::after { animation: bhdShimmer 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card img.card-img, .card video.card-video { width: 100%; height: 165px; object-fit: cover; object-position: center; border-radius: max(0px, calc(var(--radius-card) - 4px)); margin-bottom: 12px; background: #000; display: block; }
+    .card img.card-img { cursor: zoom-in; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card:hover img.card-img { transform: scale(1.03); }
+    .card h3 { font-size: var(--bubble-font-size, 1rem); color: var(--bubble-text, var(--text-main)); margin-bottom: 6px; padding-right: 66px; word-break: break-word; }
+    .card p { color: var(--bubble-text, var(--text-muted)); opacity: 0.85; font-size: 0.88rem; word-break: break-word; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .tag { display: inline-block; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .card-link { font-size: 0.78rem; color: #fff; background-color: var(--accent); padding: 4px 10px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+    .empty-filter-msg { display: none; text-align: center; padding: 26px 14px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius-card); margin-bottom: 22px; background-color: var(--bg-card); }
+
+    .admin-only { display: none; }
+    body.is-admin .admin-only { display: inline-flex; }
+    body.is-admin .admin-bar.admin-only { display: flex; }
+
+    .add-card-btn { background-color: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .card-admin-tools { position: absolute; top: 8px; right: 8px; gap: 4px; background: var(--bg-card); padding: 3px; border-radius: 8px; border: 1px solid var(--border); z-index: 3; }
+    .mini-btn { border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 600; cursor: pointer; color: #fff; }
+    .mini-edit { background-color: var(--accent); }
+    .mini-del { background-color: var(--danger); }
+
+    .admin-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+      background-color: var(--bg-card); border-top: 1.5px solid var(--accent);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); padding: 8px 10px; border-radius: 0;
+      align-items: center; gap: 6px; flex-wrap: nowrap; width: 100vw; max-width: 100%; justify-content: space-between;
+    }
+    .admin-bar-info { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 540px) {
+      .admin-bar-info { display: none; }
+      .admin-bar-actions { justify-content: space-between; width: 100%; overflow-x: auto; scrollbar-width: none; }
+    }
+    .admin-bar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; flex: 1 1 auto; }
+    .bg-settings-btn, .panel-btn { background-color: var(--accent); color: #fff; border: none; padding: 5px 8px; border-radius: 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .export-btn { background-color: var(--success); color: #fff; border: none; padding: 5px 8px; border-radius: 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .reset-btn { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 5px 8px; border-radius: 7px; font-size: 0.68rem; cursor: pointer; white-space: nowrap; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); z-index: 180; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: min(100%, 490px); max-height: 88vh; overflow-y: auto; }
+    .modal-backdrop.open .modal, .lightbox-backdrop.open .lightbox-card, .crop-modal-backdrop.open .crop-box { animation: bhdModalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal h3 { margin-bottom: 14px; font-size: 1.08rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select { width: 100%; background-color: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 0.9rem; }
+    .field input[type="color"] { height: 38px; padding: 3px; cursor: pointer; }
+    .field-check { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text-main); cursor: pointer; }
+    .field-check input { width: auto; accent-color: var(--accent); }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .input-row input { flex: 1; }
+    .pick-btn { border: 1px solid var(--border); background-color: var(--accent-soft); color: var(--accent); padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .field input[type="range"] { padding: 4px 0; cursor: pointer; }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .acc-list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background-color: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.82rem; }
+
+    .lightbox-backdrop { display: none; position: fixed; inset: 0; z-index: 240; background: rgba(5, 5, 10, 0.9); align-items: center; justify-content: center; padding: 18px; }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-card { position: relative; max-width: min(94vw, 760px); max-height: 88vh; display: flex; flex-direction: column; align-items: center; gap: 12px; background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+    .lightbox-img { max-width: 100%; max-height: 70vh; border-radius: 12px; object-fit: contain; display: block; }
+    .lightbox-fallback { width: min(76vw, 340px); height: 220px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 4rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), #09090d); }
+    .lightbox-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .lightbox-caption { font-size: 0.86rem; font-weight: 700; color: var(--text-main); }
+
+    aside.side-line { background: transparent !important; border: none !important; box-shadow: none !important; padding: 6px 8px 18px; position: static; width: 100%; max-width: 1060px; margin: 0 auto; }
+    .side-title { font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65); }
+    .side-title-actions { display: inline-flex; gap: 4px; align-items: center; }
+    #sideSlotsContainer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+    .side-slot {
+      background-color: rgba(12, 12, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 12px;
+      margin-bottom: 0; font-size: 0.84rem; color: rgba(255, 255, 255, 0.86); position: relative; text-align: left;
+      transition: transform 0.2s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .side-slot:hover { transform: translateX(3px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+    [data-theme="light"] .side-slot { background-color: rgba(255, 255, 255, 0.52); color: var(--text-main); border-color: rgba(17, 24, 39, 0.18); }
+    .side-slot strong { display: block; color: #fff; margin-bottom: 4px; font-size: 0.86rem; padding-right: 64px; }
+    [data-theme="light"] .side-slot strong { color: var(--text-main); }
+
+    footer {
+      background-color: var(--bg-main);
+      background-image: linear-gradient(rgba(9, 9, 13, 0.56), rgba(9, 9, 13, 0.72)), var(--footer-bg-image, none);
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      border-top: 2.5px solid color-mix(in srgb, var(--hf-outline-color, var(--accent)) 85%, var(--border));
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.48), 0 -2px 14px color-mix(in srgb, var(--hf-outline-color, var(--accent)) 35%, transparent);
+      text-align: center; padding: 20px 14px 82px; color: var(--text-muted); font-size: 0.82rem;
+      display: flex; flex-direction: column; align-items: stretch; gap: 18px;
+      margin-top: 20px; position: relative; z-index: 5; overflow: hidden;
+    }
+    [data-theme="light"] footer { background-image: linear-gradient(rgba(246, 247, 251, 0.7), rgba(246, 247, 251, 0.8)), var(--footer-bg-image, none); }
+    .footer-meta-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
+
+    .crop-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 320; background: rgba(5, 5, 10, 0.88); align-items: center; justify-content: center; padding: 16px; }
+    .crop-modal-backdrop.open { display: flex; }
+    .crop-box { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: min(100%, 540px); color: var(--text-main); box-shadow: 0 24px 60px rgba(0,0,0,0.7); display: flex; flex-direction: column; gap: 12px; }
+    .crop-box h3 { font-size: 1.05rem; margin: 0; }
+    .crop-img-container { max-height: 55vh; min-height: 220px; width: 100%; overflow: hidden; background: #000; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .crop-img-container img { max-width: 100%; display: block; }
+    .crop-ratio-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .crop-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    button, .card-link, .chip-btn, nav.section-strip a {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease !important;
+    }
+    button:active, .card-link:active, .chip-btn:active, nav.section-strip a:active,
+    .drawer-nav-item:active, .mini-btn:active, .pick-btn:active, .bg-quick-btn:active,
+    .x-avatar-edit-btn:active, .edit-profile-btn:active, .prof-inline-btn:active, .banner-btn:active {
+      transform: scale(0.94) !important;
+      filter: brightness(1.28);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 0 12px rgba(255, 255, 255, 0.22) !important;
+    }
+    .add-card-btn:hover, .auth-submit:hover, .card-link:hover, .bg-settings-btn:hover, .panel-btn:hover, .export-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    @keyframes bhdFadeUp { 0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes bhdGlowPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--accent) 32%, transparent); } }
+    @keyframes bhdShimmer { 0% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(220%) skewX(-18deg); } }
+    @keyframes bhdProgressFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    @keyframes bhdModalPop { 0% { opacity: 0; transform: scale(0.94) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes bhdBrandShift { 0%, 100% { filter: drop-shadow(0 0 0px transparent); } 50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+    .section-header .admin-only { gap: 6px; align-items: center; }
+    .section-bubble-btn { background-color: var(--bg-main) !important; color: var(--text-main) !important; border: 1px solid var(--border) !important; }
+    .section-bubble-btn:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+    .card h3, .card p, .side-slot, .profile-slot, .hero h1, .hero p, .progress-meta strong, .x-bio { unicode-bidi: plaintext; text-align: start; }
+    button, .chip-btn, input, textarea, select { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div class="viewport-bg-layer" id="viewportBgLayer" aria-hidden="true"></div>
+
+  <div class="auth-gate hidden" id="authGate">
+    <div class="auth-box" dir="rtl">
+      <span class="auth-badge">AGO'S BLACKHOLE DOMAIN</span>
+      <h2>تسجيل الدخول</h2>
+      <p class="auth-sub">ادخل بالإيميل أو Google، أو كمّل كزائر.</p>
+      <div class="field"><label for="loginEmail">الإيميل</label><input id="loginEmail" type="email" dir="ltr" autocomplete="username" /></div>
+      <div class="field"><label for="loginPass">كلمة السر (8 حروف على الأقل)</label><input id="loginPass" type="password" dir="ltr" autocomplete="current-password" /></div>
+      <div class="auth-error" id="authError"></div>
+      <div class="auth-success" id="authSuccess"></div>
+      <button class="auth-submit" id="doLoginBtn" type="button">دخول</button>
+      <button class="auth-switch-btn" id="doRegisterBtn" type="button">إنشاء حساب جديد</button>
+      <div class="auth-inline-row" style="margin:10px 0 0;"><button type="button" class="link-text-btn" id="doRecoverBtn">نسيت كلمة السر؟</button></div>
+      <div class="auth-divider">أو</div>
+      <button class="google-btn" id="googleSignInBtn" type="button">المتابعة باستخدام Google</button>
+      <button class="guest-btn" id="continueGuestBtn" type="button">المتابعة كزائر</button>
+    </div>
+  </div>
+
+  <header id="mainHeader">
+    <div class="header-left">
+      <button class="header-avatar-trigger" id="headerAvatarBtn" type="button" title="Open profile drawer" aria-label="Open profile drawer">G</button>
+      <div class="brand" id="brandBtn">AGO'S <span>BLACKHOLE</span> DOMAIN</div>
+      <button class="bg-quick-btn admin-only" id="headerBgQuickBtn" type="button" title="Change Header Background">🖼️ Header BG</button>
+    </div>
+
+    <div class="header-actions">
+      <span class="user-pill" id="userBadge">👤 Guest</span>
+      <button class="admin-btn" id="adminToggle" type="button">✏️ Editing: OFF</button>
+      <button class="auth-header-btn" id="authActionBtn" type="button">Sign In</button>
+      <button class="theme-btn" id="themeToggle" type="button">☀️ Light Mode</button>
+    </div>
+
+    <nav class="section-strip" aria-label="Primary sections">
+      <a href="#novels-art">NOVELS ART</a>
+      <a href="#fan-arts">FAN ARTS</a>
+      <a href="#news">NEWS OF OUR PLATFORMS</a>
+      <a href="#support-us">SUPPORT US</a>
+      <a href="#team-improvements">OUR TEAM WORK IMPROVEMENTS</a>
+    </nav>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="layout">
+    <aside class="profile-drawer" id="profileDrawer" aria-label="Account profile drawer">
+      <div class="x-banner" id="profileBanner" title="Click to preview banner">
+        <button class="banner-btn" id="pickBannerBtn" type="button" title="Optional custom banner background">🖼️ Banner</button>
+        <button class="banner-btn" id="clearBannerBtn" type="button" title="Reset banner to default gradient" style="display:none;">↺</button>
+        <button class="drawer-close-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer">✕</button>
+      </div>
+      <div class="x-profile-body">
+        <div class="x-avatar-row">
+          <div class="x-avatar" id="profAvatar" title="Click to preview profile photo">G</div>
+          <button class="x-avatar-edit-btn" id="pickAvatarBtn" type="button" title="Change profile photo">📷 Photo</button>
+        </div>
+        <div class="prof-field-row" style="margin-bottom:2px;">
+          <div class="x-display-name">
+            <span id="profDisplayName">Guest</span>
+            <span class="x-verified-dot" id="profVerifiedBadge" style="display:none;">✓</span>
+          </div>
+          <button class="prof-inline-btn" id="inlineEditNameBtn" type="button" title="Edit Display Name">✏️ Name</button>
+        </div>
+        <div class="prof-field-row" style="margin-bottom:8px;">
+          <div class="x-handle" id="profUsername" style="margin-bottom:0;">@guest</div>
+          <button class="prof-inline-btn" id="inlineEditUserBtn" type="button" title="Edit Username">@</button>
+        </div>
+        <div class="prof-field-row" style="margin-bottom:12px;">
+          <p class="x-bio" id="profBio" style="margin-bottom:0;">Exploring AGO'S BLACKHOLE DOMAIN — novels, fan arts & live updates.</p>
+          <button class="prof-inline-btn" id="inlineEditBioBtn" type="button" title="Edit Bio / Description">✏️ Bio</button>
+        </div>
+        <div class="x-meta-row">
+          <span class="profile-role" id="profRole">Visitor</span>
+          <button class="edit-profile-btn" id="openEditProfileBtn" type="button">✏️ Edit Profile</button>
+        </div>
+
+        <div class="drawer-nav-list">
+          <a class="drawer-nav-item" href="#novels-art"><span>NOVELS ART</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#fan-arts"><span>FAN ARTS</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#news"><span>NEWS OF OUR PLATFORMS</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#support-us"><span>SUPPORT US</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#team-improvements"><span>OUR TEAM WORK IMPROVEMENTS</span><span>→</span></a>
+        </div>
+      </div>
+
+      <div class="drawer-slots-header">
+        <span>Drawer Slots</span>
+        <span class="drawer-slots-actions">
+          <button class="mini-btn mini-edit admin-only" id="restoreDrawerSlotsBtn" type="button" title="Restore default drawer slots">↺</button>
+          <button class="mini-btn mini-edit admin-only" id="addDrawerSlotBtn" type="button">+ Slot</button>
+        </span>
+      </div>
+      <div class="drawer-slots" id="drawerSlotsContainer">
+        <div class="profile-slot"><strong>Domain Status</strong><span>Active build v0.9.0 — Ready on GitHub Pages.</span></div>
+        <div class="profile-slot"><strong>Quick Tip</strong><span>Tap avatar or banner above to inspect full size.</span></div>
+        <div class="profile-slot"><strong>Active Channels</strong><span>Ahmed Go Gamer, novels hub & cross-platform links.</span></div>
+        <div class="profile-slot"><strong>Supporter Queue</strong><span>Fan art submissions, credits & support links synced.</span></div>
+        <div class="profile-slot"><strong>Team Notes</strong><span>Draft backups, JSON export & HTML download enabled.</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="hero" id="heroSection">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <h1 id="heroTitle">AGO'S BLACKHOLE DOMAIN</h1>
+          <button class="mini-btn mini-edit admin-only" id="editHeroBtn" type="button">Edit Intro</button>
+        </div>
+        <p id="heroDesc">Experimental hub for our original novels, character and scene art, fan creations, platform updates, community support, and team workflow improvements.</p>
+      </div>
+
+      <div class="explorer-bar" id="explorerBar">
+        <div class="search-row">
+          <input class="search-input" id="searchInput" type="search" placeholder="Search cards, tags, or descriptions..." aria-label="Search domain content" />
+          <button class="clear-search-btn" id="clearSearchBtn" type="button">Reset</button>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <button class="chip-btn active" data-filter="all" type="button">All Sections</button>
+          <button class="chip-btn" data-filter="novels-art" type="button">NOVELS ART</button>
+          <button class="chip-btn" data-filter="fan-arts" type="button">FAN ARTS</button>
+          <button class="chip-btn" data-filter="news" type="button">NEWS</button>
+          <button class="chip-btn" data-filter="support-us" type="button">SUPPORT US</button>
+          <button class="chip-btn" data-filter="team-improvements" type="button">TEAM WORK</button>
+        </div>
+      </div>
+
+      <div class="progress-tracker" id="roadmapTracker">
+        <div class="section-header" style="margin-bottom:6px;">
+          <h2 class="section-title">ROADMAP & PROGRESS</h2>
+          <div style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+            <button class="add-card-btn admin-only" id="addRoadmapBtn" type="button">+ Progress</button>
+            <button class="theme-btn" id="replayProgressBtn" type="button">↻ Replay Bars</button>
+          </div>
+        </div>
+        <div class="progress-list" id="progressList"></div>
+      </div>
+
+      <div class="empty-filter-msg" id="emptyFilterMsg">No cards matched your current search or section filter.</div>
+
+      <section id="novels-art">
+        <div class="section-header"><h2 class="section-title">NOVELS ART</h2><button class="add-card-btn admin-only" data-section="novels-art" type="button">+ Add Card</button><button class="add-card-btn admin-only section-bubble-btn" data-section-bubble="novels-art" type="button">+ Bubble</button></div>
+        <div class="grid" id="grid-novels-art">
+          <div class="card"><div><h3>Novel Title — Chapter 01 Art</h3><p>Placeholder for cover art, chapter illustrations, and story teasers.</p></div><div class="card-footer"><span class="tag">Draft / Coming Soon</span></div></div>
+          <div class="card"><div><h3>Character & World Concept</h3><p>Placeholder for key character sheets, lore visuals, and atmosphere studies.</p></div><div class="card-footer"><span class="tag">Novels Archive</span></div></div>
+        </div>
+      </section>
+
+      <section id="fan-arts">
+        <div class="section-header"><h2 class="section-title">FAN ARTS</h2><button class="add-card-btn admin-only" data-section="fan-arts" type="button">+ Add Card</button><button class="add-card-btn admin-only section-bubble-btn" data-section-bubble="fan-arts" type="button">+ Bubble</button></div>
+        <div class="grid" id="grid-fan-arts">
+          <div class="card"><div><h3>Community Showcase #01</h3><p>Placeholder for fan illustrations submitted by supporters and readers.</p></div><div class="card-footer"><span class="tag">Fan Spotlight</span></div></div>
+          <div class="card"><div><h3>Submit Your Fan Art</h3><p>Future spot for submission rules, credits, and featured gallery pieces.</p></div><div class="card-footer"><span class="tag">Open Soon</span></div></div>
+        </div>
+      </section>
+
+      <section id="news">
+        <div class="section-header"><h2 class="section-title">NEWS OF OUR PLATFORMS</h2><button class="add-card-btn admin-only" data-section="news" type="button">+ Add Card</button><button class="add-card-btn admin-only section-bubble-btn" data-section-bubble="news" type="button">+ Bubble</button></div>
+        <div class="grid" id="grid-news">
+          <div class="card"><div><h3>Channel & Social Updates</h3><p>Placeholder for new releases, announcements, and links across our platforms.</p></div><div class="card-footer"><span class="tag">Announcement</span></div></div>
+          <div class="card"><div><h3>Milestone & Release Log</h3><p>Track upcoming chapters, art drops, and studio updates in one place.</p></div><div class="card-footer"><span class="tag">Updates</span></div></div>
+        </div>
+      </section>
+
+      <section id="support-us">
+        <div class="section-header"><h2 class="section-title">SUPPORT US</h2><button class="add-card-btn admin-only" data-section="support-us" type="button">+ Add Card</button><button class="add-card-btn admin-only section-bubble-btn" data-section-bubble="support-us" type="button">+ Bubble</button></div>
+        <div class="grid" id="grid-support-us">
+          <div class="card"><div><h3>How to Support</h3><p>Placeholder for ways to support the project—sharing, feedback, or future perks.</p></div><div class="card-footer"><span class="tag">Community</span></div></div>
+          <div class="card"><div><h3>Supporter Credits</h3><p>Reserved space for thanking early supporters and contributors.</p></div><div class="card-footer"><span class="tag">Future Slot</span></div></div>
+        </div>
+      </section>
+
+      <section id="team-improvements">
+        <div class="section-header"><h2 class="section-title">OUR TEAM WORK IMPROVEMENTS</h2><button class="add-card-btn admin-only" data-section="team-improvements" type="button">+ Add Card</button><button class="add-card-btn admin-only section-bubble-btn" data-section-bubble="team-improvements" type="button">+ Bubble</button></div>
+        <div class="grid" id="grid-team-improvements">
+          <div class="card"><div><h3>Pipeline & Workflow Notes</h3><p>Placeholder for how the team improves speed, quality, and coordination.</p></div><div class="card-footer"><span class="tag">Internal Log</span></div></div>
+          <div class="card"><div><h3>Upcoming Upgrades</h3><p>Track tools, art standards, and writing/production improvements.</p></div><div class="card-footer"><span class="tag">In Progress</span></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input id="galleryPickerInput" type="file" accept="image/*,video/*" style="display:none;" />
+
+  <div class="admin-bar admin-only" id="adminBar">
+    <span class="admin-bar-info" id="adminBarText">Editing Controls Ready</span>
+    <div class="admin-bar-actions">
+      <button class="bg-settings-btn" id="openBgModalBtn" type="button">🎨 BG & Design</button>
+      <button class="panel-btn" id="openControlPanelBtn" type="button">⚙️ Control & Backup</button>
+      <button class="export-btn" id="publishBtn" type="button">🚀 نشر للكل</button>
+      <button class="export-btn" id="copyHtmlBtn" type="button">📋 Copy HTML</button>
+      <button class="export-btn" id="downloadHtmlBtn" type="button">⬇️ Download HTML</button>
+      <button class="reset-btn" id="resetLocalBtn" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="mediaLightbox">
+    <div class="lightbox-card">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="Full Preview" style="display:none;" />
+      <div class="lightbox-fallback" id="lightboxFallback" style="display:none;"></div>
+      <div class="lightbox-footer">
+        <span class="lightbox-caption" id="lightboxCaption">Preview</span>
+        <button class="theme-btn" id="closeLightboxBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="controlPanelModal">
+    <div class="modal">
+      <h3>Backup & Restore</h3>
+      <div class="field">
+        <label for="backupJsonArea">Export / Import Settings & Draft (JSON)</label>
+        <textarea id="backupJsonArea" placeholder="Paste exported JSON here to import..."></textarea>
+        <div class="modal-actions" style="margin-top:8px;">
+          <button class="export-btn" id="exportSettingsBtn" type="button">📤 Export & Copy</button>
+          <button class="panel-btn" id="importSettingsBtn" type="button">📥 Import JSON</button>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="theme-btn" id="closeControlPanelBtn" type="button">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal">
+      <h3>Edit Account & Profile</h3>
+      <form id="editProfileForm">
+        <div class="field"><label for="profNameInp">Display Name</label><input id="profNameInp" type="text" maxlength="40" required /></div>
+        <div class="field"><label for="profUserInp">Username (@handle)</label><input id="profUserInp" type="text" maxlength="20" required /></div>
+        <div class="field"><label for="profBioInp">Bio / Description</label><textarea id="profBioInp" maxlength="240" placeholder="Write a short bio..."></textarea></div>
+        <div class="auth-error" id="editProfileError"></div>
+        <div class="modal-actions">
+          <button class="theme-btn" id="closeEditProfileBtn" type="button">Cancel</button>
+          <button class="add-card-btn" type="submit">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Item</h3>
+      <form id="editorForm">
+        <div class="field"><label for="inpTitle">Title</label><input id="inpTitle" type="text" required /></div>
+        <div class="field"><label for="inpDesc">Description / Meta</label><textarea id="inpDesc" required></textarea></div>
+        <div class="field" id="fieldRoadmapExtra" style="display:none;">
+          <div class="input-row">
+            <div style="flex:1;"><label for="inpRoadmapDate">Date</label><input id="inpRoadmapDate" type="text" placeholder="2026-12-29" /></div>
+            <div style="flex:1;"><label for="inpRoadmapCount">Count</label><input id="inpRoadmapCount" type="text" placeholder="15 / 20" /></div>
+            <div style="width:92px;"><label for="inpRoadmapPct">Percent %</label><input id="inpRoadmapPct" type="number" min="0" max="100" value="50" /></div>
+          </div>
+        </div>
+        <div class="field" id="fieldTag"><label for="inpTag">Tag / Badge</label><input id="inpTag" type="text" /></div>
+        <div class="field" id="fieldImg">
+          <label for="inpImg">Image URL (or pick from Gallery — auto-cropped to card size)</label>
+          <div class="input-row"><input id="inpImg" type="text" placeholder="https://... or gallery preview" /><button class="pick-btn" id="pickCardImgBtn" type="button">📁 Gallery</button></div>
+        </div>
+        <div class="field" id="fieldVideo">
+          <label for="inpVideo">Video URL (.mp4 / .webm) or Pick Video File</label>
+          <div class="input-row"><input id="inpVideo" type="text" placeholder="https://...mp4 or pick video" /><button class="pick-btn" id="pickCardVideoBtn" type="button">🎬 Video</button></div>
+        </div>
+        <div class="field" id="fieldLink"><label for="inpLink">Link URL</label><input id="inpLink" type="url" /></div>
+        <div class="modal-actions">
+          <button class="theme-btn" id="cancelModalBtn" type="button">Cancel</button>
+          <button class="add-card-btn" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bgModal">
+    <div class="modal">
+      <h3>Background & Full Design Customizer</h3>
+      <div class="field"><label for="bgMobileInp">Phone Background (Used on Phone Screens)</label><div class="input-row"><input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." /><button class="pick-btn" id="pickMobileBgBtn" type="button">📁 Gallery</button></div></div>
+      <div class="field"><label for="bgDesktopInp">Desktop Background (Used on Desktop Screens)</label><div class="input-row"><input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." /><button class="pick-btn" id="pickDesktopBgBtn" type="button">📁 Gallery</button></div></div>
+      <div class="field"><label for="bgFitSel">Background Fit Mode (Fix Cropping)</label><select id="bgFitSel"><option value="cover">Cover (Fill Screen)</option><option value="contain">Contain (Full Image — No Crop)</option><option value="100% 100%">Stretch to Screen</option></select></div>
+      <div class="field"><label for="headerBgInp">Header Background Image (Auto-Cropped)</label><div class="input-row"><input id="headerBgInp" type="text" placeholder="header-bg.jpg or https://..." /><button class="pick-btn" id="pickHeaderBgBtn" type="button">📁 Gallery</button><button class="pick-btn" id="clearHeaderBgBtn" type="button">✕</button></div></div>
+      <div class="field"><label for="footerBgInp">Footer Background Image (Auto-Cropped)</label><div class="input-row"><input id="footerBgInp" type="text" placeholder="footer-bg.jpg or https://..." /><button class="pick-btn" id="pickFooterBgBtn" type="button">📁 Gallery</button><button class="pick-btn" id="clearFooterBgBtn" type="button">✕</button></div></div>
+      <div class="field"><label for="heroBgInp">Hero Bar Background Image (Auto-Cropped)</label><div class="input-row"><input id="heroBgInp" type="text" placeholder="hero-banner.jpg or https://..." /><button class="pick-btn" id="pickHeroBgBtn" type="button">📁 Gallery</button><button class="pick-btn" id="clearHeroBgBtn" type="button">✕</button></div></div>
+      <div class="field"><label>Hero Text Sizes — Title (<span id="heroTitleSizeVal">34</span>px) / Desc (<span id="heroDescSizeVal">16</span>px)</label><div class="input-row"><input id="heroTitleSizeRange" type="range" min="20" max="56" value="34" /><input id="heroDescSizeRange" type="range" min="13" max="24" value="16" /></div></div>
+      <div class="field"><label for="bgPosSel">Background Alignment</label><select id="bgPosSel"><option value="center top">Center Top</option><option value="center center">Center Center</option><option value="center bottom">Center Bottom</option></select></div>
+      <div class="field"><label>Accent Color & Shade Brightness (<span id="accentShadeVal">0</span>%)</label><div class="input-row"><input id="accentColorInp" type="color" value="#8b5cf6" title="Accent Color" /><input id="accentShadeRange" type="range" min="-60" max="60" value="0" title="Accent Shade / Brightness" /><button class="pick-btn" id="accentShadeResetBtn" type="button">Reset Shade</button></div></div>
+      <div class="field"><label>Header & Footer Outline Color (لون حافة الهيدر والفوتر)</label><div class="input-row"><input id="hfOutlineColorInp" type="color" value="#8b5cf6" title="Header & Footer Outline Color" /><button class="pick-btn" id="hfOutlineAutoBtn" type="button">Match Accent</button></div></div>
+      <div class="field"><label>Page & Card Base Colors (Pick color + adjust shade)</label><div class="input-row"><input id="bgMainColorInp" type="color" value="#09090d" title="Main Background Color" /><input id="bgCardColorInp" type="color" value="#12121a" title="Card / Section Color" /><input id="surfaceShadeRange" type="range" min="-60" max="60" value="0" title="Surface Shade Adjustment" /><button class="pick-btn" id="surfaceColorAutoBtn" type="button">Auto Theme</button></div></div>
+      <div class="field"><label for="cardRadiusRange">Card Corners (<span id="cardRadiusVal">14</span>px)</label><input id="cardRadiusRange" type="range" min="4" max="28" value="14" /></div>
+      <div class="field"><label for="cardAlphaRange">Card Opacity / Transparency (<span id="cardAlphaVal">72</span>%)</label><input id="cardAlphaRange" type="range" min="0" max="100" value="72" /></div>
+      <div class="field"><label for="sectionAlphaRange">Section Box Opacity / Transparency (<span id="sectionAlphaVal">34</span>%)</label><input id="sectionAlphaRange" type="range" min="0" max="100" value="34" /></div>
+      <div class="field"><label for="bgOverlayAlphaRange">Background Dim / Overlay (<span id="bgOverlayAlphaVal">52</span>% — 0% shows raw background)</label><input id="bgOverlayAlphaRange" type="range" min="0" max="95" value="52" /></div>
+      <div class="field"><label for="bubbleAlphaRange">Bubble Opacity / Transparency (<span id="bubbleAlphaVal">55</span>% — 0% = fully transparent)</label><input id="bubbleAlphaRange" type="range" min="0" max="100" value="55" /></div>
+      <div class="field"><label for="bubbleBlurRange">Bubble Blur / الضبابية (<span id="bubbleBlurVal">8</span>px)</label><input id="bubbleBlurRange" type="range" min="0" max="32" value="8" /></div>
+      <div class="field"><label for="bubbleCountRange">Bubbles / Cards per Section (<span id="bubbleCountVal">All</span>)</label><div class="input-row"><input id="bubbleCountRange" type="range" min="1" max="24" value="24" /><button class="pick-btn" id="bubbleShowAllBtn" type="button">Show All</button><button class="pick-btn" id="quickAddBubbleBtn" type="button">+ Bubble</button></div></div>
+      <div class="field"><label for="bubbleFontSel">Bubble Font Family</label><select id="bubbleFontSel"><option value="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">System Default</option><option value="Cairo, 'Segoe UI', Tahoma, sans-serif">Cairo (Modern Arabic & Latin)</option><option value="Georgia, 'Times New Roman', serif">Classic Serif (Novel / Lore)</option><option value="'Courier New', Courier, monospace">Monospace (Tech / Domain)</option></select></div>
+      <div class="field"><label for="bubbleFontSizeRange">Bubble Title Font Size (<span id="bubbleFontSizeVal">16</span>px)</label><input id="bubbleFontSizeRange" type="range" min="13" max="24" value="16" /></div>
+      <div class="field"><label>Bubble Colors & Shade (<span id="bubbleShadeVal">0</span>%)</label><div class="input-row"><input id="bubbleBgColorInp" type="color" value="#12121a" title="Bubble Background Color" style="height:38px;padding:3px;" /><input id="bubbleTextColorInp" type="color" value="#f3f4f6" title="Bubble Text Color" style="height:38px;padding:3px;" /><input id="bubbleShadeRange" type="range" min="-60" max="60" value="0" title="Bubble Shade Adjustment" /><button class="pick-btn" id="bubbleColorAutoBtn" type="button">Auto Theme</button></div></div>
+      <div class="field"><label class="field-check"><input type="checkbox" id="showExplorerChk" checked /> Show Search & Filter Bar</label></div>
+      <div class="modal-actions">
+        <button class="reset-btn" id="resetBgBtn" type="button">Default Design</button>
+        <button class="theme-btn" id="closeBgModalBtn" type="button">Close</button>
+        <button class="add-card-btn" id="saveBgBtn" type="button">Apply Design</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="crop-modal-backdrop" id="cropModal">
+    <div class="crop-box">
+      <h3 id="cropModalTitle">تحديد وقص المنطقة المطلوبة</h3>
+      <div class="crop-img-container"><img id="cropImageTarget" src="" alt="Crop Preview" /></div>
+      <div id="cropDimensionHint" style="font-size:0.78rem;color:var(--accent);font-weight:700;background:var(--accent-soft);padding:6px 10px;border-radius:8px;border:1px solid var(--border);">الأبعاد المقترحة: حر</div>
+      <div class="crop-ratio-row">
+        <span style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">النسبة:</span>
+        <button type="button" class="chip-btn active" data-crop-ratio="free">حر (Free)</button>
+        <button type="button" class="chip-btn" data-crop-ratio="1">1:1 بروفايل</button>
+        <button type="button" class="chip-btn" data-crop-ratio="3">3:1 بانر بروفايل</button>
+        <button type="button" class="chip-btn" data-crop-ratio="1.7778">16:9 كارت</button>
+        <button type="button" class="chip-btn" data-crop-ratio="6">6:1 هيدر/فوتر</button>
+      </div>
+      <div class="crop-actions">
+        <button class="theme-btn" id="cancelCropBtn" type="button">إلغاء</button>
+        <button class="add-card-btn" id="confirmCropBtn" type="button">✓ تأكيد واستخدام الصورة</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="mainFooter">
+    <aside class="side-line" aria-label="Future additions sidebar">
+      <div class="side-title">
+        <span>Side Line // Future Slots</span>
+        <span class="side-title-actions">
+          <button class="mini-btn mini-edit admin-only" id="restoreSideSlotsBtn" type="button" title="Restore default side slots">↺</button>
+          <button class="add-card-btn admin-only" id="addSideSlotBtn" type="button">+ Slot</button>
+        </span>
+      </div>
+      <div id="sideSlotsContainer">
+        <div class="side-slot"><strong>Slot 01 — Quick Links</strong><span>Reserved for future quick-jump links, pinned updates, or social badges.</span></div>
+        <div class="side-slot"><strong>Slot 02 — Live Status</strong><span>Reserved for current chapter/art progress or active event status.</span></div>
+        <div class="side-slot"><strong>Slot 03 — Extra Widgets</strong><span>Reserved for future tools we add as the domain evolves.</span></div>
+        <div class="side-slot"><strong>Slot 04 — Novels & Lore</strong><span>Reserved for chapter previews, OC sheets, and Wattpad drops.</span></div>
+        <div class="side-slot"><strong>Slot 05 — Fan Art Spotlight</strong><span>Reserved for featured community submissions and credits.</span></div>
+        <div class="side-slot"><strong>Slot 06 — Support & Payouts</strong><span>Reserved for fan tips, memberships, and regional support links.</span></div>
+      </div>
+    </aside>
+    <div class="footer-meta-bar">
+      <span>AGO'S BLACKHOLE DOMAIN — Build v0.9.0 (Unified Footer/Slots, Roadmap CRUD & Motion)</span>
+      <button class="bg-quick-btn admin-only" id="footerBgQuickBtn" type="button" title="Change Footer Background">🖼️ Footer BG</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // ===== ضع بيانات مشروع Supabase هنا (المفتاح العام فقط، وليس service_role أو secret) =====
+      const SUPABASE_URL = "";
+      const SUPABASE_KEY = "";
+      const sb = (SUPABASE_URL && SUPABASE_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+      const REMOTE_VER_KEY = "agos_bhd_remote_ver_v1", DIRTY_KEY = "agos_bhd_dirty_v1";
+      const STORAGE_KEY = "agos_bhd_live_draft_v2";
+      const LEGACY_STORAGE_KEY = "agos_bhd_live_draft_v1";
+      const ROADMAP_KEY = "agos_bhd_roadmap_v1";
+      const SESSION_KEY = "agos_bhd_active_user_v1";
+      const BG_KEY = "agos_bhd_bg_config_v1";
+      const AVATAR_KEY = "agos_bhd_profile_avatar_v1";
+      const BANNER_KEY = "agos_bhd_profile_banner_v1";
+      const PROFILE_META_KEY = "agos_bhd_profile_meta_v1";
+      const DEFAULT_SIDE_SLOTS_HTML = `
+        <div class="side-slot"><strong>Slot 01 — Quick Links</strong><span>Reserved for future quick-jump links, pinned updates, or social badges.</span></div>
+        <div class="side-slot"><strong>Slot 02 — Live Status</strong><span>Reserved for current chapter/art progress or active event status.</span></div>
+        <div class="side-slot"><strong>Slot 03 — Extra Widgets</strong><span>Reserved for future tools we add as the domain evolves.</span></div>
+        <div class="side-slot"><strong>Slot 04 — Novels & Lore</strong><span>Reserved for chapter previews, OC sheets, and Wattpad drops.</span></div>
+        <div class="side-slot"><strong>Slot 05 — Fan Art Spotlight</strong><span>Reserved for featured community submissions and credits.</span></div>
+        <div class="side-slot"><strong>Slot 06 — Support & Payouts</strong><span>Reserved for fan tips, memberships, and regional support links.</span></div>
+      `;
+      const DEFAULT_DRAWER_SLOTS_HTML = `
+        <div class="profile-slot"><strong>Domain Status</strong><span>Active build v0.9.0 — Ready on GitHub Pages.</span></div>
+        <div class="profile-slot"><strong>Quick Tip</strong><span>Tap avatar or banner above to inspect full size.</span></div>
+        <div class="profile-slot"><strong>Active Channels</strong><span>Ahmed Go Gamer, novels hub & cross-platform links.</span></div>
+        <div class="profile-slot"><strong>Supporter Queue</strong><span>Fan art submissions, credits & support links synced.</span></div>
+        <div class="profile-slot"><strong>Team Notes</strong><span>Draft backups, JSON export & HTML download enabled.</span></div>
+      `;
+
+      const DEFAULT_BG = {
+        mobile: "bg-mobile.jpg", desktop: "bg-desktop.jpg", headerBg: "", footerBg: "", heroBg: "",
+        heroTitleSize: 34, heroDescSize: 16, fitMode: "cover", posMode: "center top",
+        cardAlpha: 72, sectionAlpha: 34, accent: "#8b5cf6", accentShade: 0, hfOutlineColor: "",
+        bgMain: "", bgCard: "", surfaceShade: 0, bgOverlayAlpha: 52, radius: 14, showExplorer: true,
+        bubbleCount: 0, bubbleAlpha: 55, bubbleBlur: 8, bubbleShade: 0,
+        bubbleFont: "Cairo, 'Segoe UI', Tahoma, sans-serif",
+        bubbleFontSize: 16, bubbleBg: "", bubbleText: ""
+      };
+
+      const htmlEl = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const authGate = document.getElementById("authGate");
+      const authError = document.getElementById("authError");
+      const authSuccess = document.getElementById("authSuccess");
+      const loginEmailInp = document.getElementById("loginEmail");
+      const loginPassInp = document.getElementById("loginPass");
+      const userBadge = document.getElementById("userBadge");
+      const authActionBtn = document.getElementById("authActionBtn");
+      const adminToggle = document.getElementById("adminToggle");
+      const modal = document.getElementById("editorModal");
+      const form = document.getElementById("editorForm");
+      const bgModal = document.getElementById("bgModal");
+      const controlPanelModal = document.getElementById("controlPanelModal");
+      const galleryPickerInput = document.getElementById("galleryPickerInput");
+      const profileDrawer = document.getElementById("profileDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const headerAvatarBtn = document.getElementById("headerAvatarBtn");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+      const clearBannerBtn = document.getElementById("clearBannerBtn");
+      const mediaLightbox = document.getElementById("mediaLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxFallback = document.getElementById("lightboxFallback");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const bgFitSel = document.getElementById("bgFitSel");
+      const bgPosSel = document.getElementById("bgPosSel");
+      const showExplorerChk = document.getElementById("showExplorerChk");
+      const bubbleCountRange = document.getElementById("bubbleCountRange");
+      const bubbleCountVal = document.getElementById("bubbleCountVal");
+      const bubbleShowAllBtn = document.getElementById("bubbleShowAllBtn");
+      const bubbleFontSel = document.getElementById("bubbleFontSel");
+      const bubbleFontSizeRange = document.getElementById("bubbleFontSizeRange");
+      const bubbleFontSizeVal = document.getElementById("bubbleFontSizeVal");
+      const bubbleBgColorInp = document.getElementById("bubbleBgColorInp");
+      const bubbleTextColorInp = document.getElementById("bubbleTextColorInp");
+      const bubbleColorAutoBtn = document.getElementById("bubbleColorAutoBtn");
+      const bubbleAlphaRangeEl = document.getElementById("bubbleAlphaRange");
+      const bubbleAlphaValEl = document.getElementById("bubbleAlphaVal");
+      const bubbleBlurRangeEl = document.getElementById("bubbleBlurRange");
+      const bubbleBlurValEl = document.getElementById("bubbleBlurVal");
+      const accentColorInp = document.getElementById("accentColorInp");
+      const hfOutlineColorInp = document.getElementById("hfOutlineColorInp");
+      const hfOutlineAutoBtn = document.getElementById("hfOutlineAutoBtn");
+      let hfOutlineCustomActive = false;
+      const cardRadiusRange = document.getElementById("cardRadiusRange");
+      const cardRadiusVal = document.getElementById("cardRadiusVal");
+      const cardAlphaRange = document.getElementById("cardAlphaRange");
+      const sectionAlphaRange = document.getElementById("sectionAlphaRange");
+      const cardAlphaVal = document.getElementById("cardAlphaVal");
+      const sectionAlphaVal = document.getElementById("sectionAlphaVal");
+      const accentShadeRange = document.getElementById("accentShadeRange");
+      const accentShadeVal = document.getElementById("accentShadeVal");
+      const accentShadeResetBtn = document.getElementById("accentShadeResetBtn");
+      const bgMainColorInp = document.getElementById("bgMainColorInp");
+      const bgCardColorInp = document.getElementById("bgCardColorInp");
+      const surfaceShadeRange = document.getElementById("surfaceShadeRange");
+      const surfaceColorAutoBtn = document.getElementById("surfaceColorAutoBtn");
+      const bgOverlayAlphaRange = document.getElementById("bgOverlayAlphaRange");
+      const bgOverlayAlphaVal = document.getElementById("bgOverlayAlphaVal");
+      const bubbleShadeRange = document.getElementById("bubbleShadeRange");
+      const bubbleShadeVal = document.getElementById("bubbleShadeVal");
+      let bubbleCustomColorsActive = false;
+      let surfaceCustomActive = false;
+
+      let editContext = null, galleryTargetInputId = null, currentCanEdit = false, activeSectionFilter = "all";
+
+      const DEFAULT_ROADMAP_DATA = [
+        { label: "Novel Chapters", date: "2026-12-25", count: "12 / 20", pct: 60 },
+        { label: "Character & Scene Art", date: "2026-12-20", count: "34 / 40", pct: 85 },
+        { label: "Fan Art Showcase", date: "2026-12-18", count: "18 / 50", pct: 36 }
+      ];
+      const memoryFallback = {};
+      function safeGet(k) {
+        if (k in memoryFallback) return memoryFallback[k];
+        try { const val = window.localStorage.getItem(k); memoryFallback[k] = val; return val; } catch { return null; }
+      }
+      function safeSet(k, v) { memoryFallback[k] = v; try { window.localStorage.setItem(k, v); } catch {} return true; }
+      function safeRemove(k) { delete memoryFallback[k]; try { window.localStorage.removeItem(k); } catch {} }
+
+      function hideAuthGate() {
+        authGate.classList.add("hidden");
+        authGate.style.setProperty("display", "none", "important");
+        authGate.style.setProperty("opacity", "0", "important");
+        authGate.style.setProperty("visibility", "hidden", "important");
+        authGate.style.setProperty("pointer-events", "none", "important");
+      }
+      function showAuthGate() {
+        authGate.classList.remove("hidden");
+        ["display", "opacity", "visibility", "pointer-events"].forEach((p) => authGate.style.removeProperty(p));
+      }
+
+      function isDesktopViewport() { return window.innerWidth >= 981; }
+      function syncDeviceBackground() { htmlEl.style.setProperty("--bg-active-url", isDesktopViewport() ? "var(--bg-desktop-url)" : "var(--bg-mobile-url)"); }
+      window.addEventListener("resize", syncDeviceBackground, { passive: true });
+      window.addEventListener("orientationchange", syncDeviceBackground, { passive: true });
+
+      let cropperInstance = null, onCropSuccessCallback = null, cropQualityVal = 0.86, cropOutW = 1200, cropOutH = 600;
+      const cropModalEl = document.getElementById("cropModal"), cropImageTargetEl = document.getElementById("cropImageTarget"), cropModalTitleEl = document.getElementById("cropModalTitle"), cropDimensionHintEl = document.getElementById("cropDimensionHint");
+
+      function closeCropperModal() {
+        if (cropModalEl) cropModalEl.classList.remove("open");
+        if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+        onCropSuccessCallback = null;
+      }
+      document.getElementById("cancelCropBtn")?.addEventListener("click", closeCropperModal);
+      cropModalEl?.addEventListener("click", (e) => { if (e.target === cropModalEl) closeCropperModal(); });
+      document.querySelectorAll("[data-crop-ratio]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-crop-ratio]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (!cropperInstance) return;
+          const r = btn.getAttribute("data-crop-ratio");
+          cropperInstance.setAspectRatio(r === "free" ? NaN : parseFloat(r));
+        });
+      });
+      document.getElementById("confirmCropBtn")?.addEventListener("click", () => {
+        if (!cropperInstance) return;
+        const canvas = cropperInstance.getCroppedCanvas({ width: cropOutW, height: cropOutH, imageSmoothingQuality: "high" });
+        if (canvas && onCropSuccessCallback) {
+          try { onCropSuccessCallback(canvas.toDataURL("image/jpeg", cropQualityVal)); } catch { onCropSuccessCallback(cropImageTargetEl.src); }
+        }
+        closeCropperModal();
+      });
+
+      function cropImageToTarget(file, targetEl, quality, callback, fallbackW = 1200, fallbackH = 220, presetRatio = NaN, labelText = "") {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== "string") return;
+          if (typeof Cropper === "undefined" || !cropModalEl || !cropImageTargetEl) { callback(reader.result); return; }
+          cropQualityVal = quality || 0.86; cropOutW = fallbackW; cropOutH = fallbackH; onCropSuccessCallback = callback;
+          cropImageTargetEl.src = reader.result;
+          if (cropModalTitleEl) cropModalTitleEl.textContent = labelText ? `قص الصورة — ${labelText}` : "تحديد وقص المنطقة المطلوبة";
+          if (cropDimensionHintEl) cropDimensionHintEl.textContent = `الأبعاد المطلوبة: ${fallbackW} × ${fallbackH} px (النسبة: ${isNaN(presetRatio) ? "حر" : presetRatio.toFixed(2)})`;
+          cropModalEl.classList.add("open");
+          if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+          const activeKey = isNaN(presetRatio) ? "free" : String(presetRatio);
+          document.querySelectorAll("[data-crop-ratio]").forEach((b) => {
+            const rVal = b.getAttribute("data-crop-ratio");
+            b.classList.toggle("active", (activeKey === "free" && rVal === "free") || (rVal !== "free" && Math.abs(parseFloat(rVal) - presetRatio) < 0.15));
+          });
+          setTimeout(() => {
+            cropperInstance = new Cropper(cropImageTargetEl, { aspectRatio: isNaN(presetRatio) ? NaN : presetRatio, viewMode: 1, autoCropArea: 0.92, movable: true, zoomable: true, scalable: false, responsive: true });
+          }, 50);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function compressImageDataUrl(file, maxDim, quality, callback) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== "string") return;
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
+            const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            try { callback(canvas.toDataURL("image/jpeg", quality)); } catch { callback(reader.result); }
+          };
+          img.onerror = () => callback(reader.result);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openMediaLightbox({ src, fallbackText, caption }) {
+        lightboxCaption.textContent = caption || "Preview";
+        if (src) { lightboxImg.src = src; lightboxImg.style.display = "block"; lightboxFallback.style.display = "none"; }
+        else { lightboxImg.style.display = "none"; lightboxFallback.textContent = fallbackText || "AGO"; lightboxFallback.style.display = "flex"; }
+        mediaLightbox.classList.add("open");
+      }
+      document.getElementById("closeLightboxBtn").addEventListener("click", () => mediaLightbox.classList.remove("open"));
+      mediaLightbox.addEventListener("click", (e) => { if (e.target === mediaLightbox) mediaLightbox.classList.remove("open"); });
+
+      document.getElementById("profAvatar").addEventListener("click", () => {
+        let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const uname = activeUser?.username || "guest", dname = activeUser?.displayName || "Guest";
+        openMediaLightbox({ src: getAvatarMap()[uname.toLowerCase()] || "", fallbackText: (dname || "G").charAt(0).toUpperCase(), caption: `${dname} (@${uname}) — Profile Avatar` });
+      });
+      document.getElementById("profileBanner").addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const uname = activeUser?.username || "guest", dname = activeUser?.displayName || "Guest";
+        openMediaLightbox({ src: getBannerMap()[uname.toLowerCase()] || "", fallbackText: "BHD", caption: `${dname} (@${uname}) — Profile Banner` });
+      });
+
+      function openDrawer() { profileDrawer.classList.remove("dragging"); profileDrawer.style.transform = ""; profileDrawer.classList.add("open"); drawerBackdrop.classList.add("open"); if (window.innerWidth < 1140) document.body.classList.add("drawer-locked"); }
+      function closeDrawer() { profileDrawer.classList.remove("dragging"); profileDrawer.style.transform = ""; profileDrawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); drawerBackdrop.style.opacity = ""; document.body.classList.remove("drawer-locked"); }
+      headerAvatarBtn.addEventListener("click", openDrawer); closeDrawerBtn.addEventListener("click", closeDrawer); drawerBackdrop.addEventListener("click", closeDrawer);
+      profileDrawer.querySelectorAll(".drawer-nav-item").forEach((a) => a.addEventListener("click", closeDrawer));
+      drawerBackdrop.addEventListener("touchmove", (e) => { if (drawerBackdrop.classList.contains("open")) e.preventDefault(); }, { passive: false });
+
+      let touchStartX = 0, touchStartY = 0, gestureAxis = null, isEdgeSwipeOpening = false, isDrawerSwiping = false;
+      const drawerWidth = () => Math.min(window.innerWidth * 0.84, 315);
+      profileDrawer.addEventListener("touchmove", (e) => {
+        if (window.innerWidth >= 1140 || !profileDrawer.classList.contains("open")) return;
+        if (gestureAxis === "x") { e.preventDefault(); return; }
+        const atTop = profileDrawer.scrollTop <= 0, atBottom = profileDrawer.scrollTop + profileDrawer.clientHeight >= profileDrawer.scrollHeight - 1;
+        const dy = e.touches[0].clientY - touchStartY;
+        if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("touchstart", (e) => {
+        if (window.innerWidth >= 1140 || !authGate.classList.contains("hidden")) return;
+        const t = e.touches[0]; touchStartX = t.clientX; touchStartY = t.clientY; gestureAxis = null;
+        if (!profileDrawer.classList.contains("open") && t.clientX <= 28) { isEdgeSwipeOpening = true; profileDrawer.classList.add("dragging"); }
+      }, { passive: true });
+      profileDrawer.addEventListener("touchstart", (e) => {
+        if (window.innerWidth >= 1140 || !profileDrawer.classList.contains("open")) return;
+        const t = e.touches[0]; touchStartX = t.clientX; touchStartY = t.clientY; gestureAxis = null; isDrawerSwiping = true;
+      }, { passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (!isEdgeSwipeOpening && !isDrawerSwiping) return;
+        const t = e.touches[0], dx = t.clientX - touchStartX, dy = t.clientY - touchStartY, absX = Math.abs(dx), absY = Math.abs(dy);
+        if (!gestureAxis && (absX > 10 || absY > 10)) {
+          gestureAxis = absX > absY * 1.15 ? "x" : "y";
+          if (gestureAxis === "y") { isEdgeSwipeOpening = false; isDrawerSwiping = false; profileDrawer.classList.remove("dragging"); profileDrawer.style.transform = ""; drawerBackdrop.style.opacity = ""; return; }
+          if (isDrawerSwiping) profileDrawer.classList.add("dragging");
+        }
+        if (gestureAxis !== "x") return;
+        const w = drawerWidth();
+        if (isEdgeSwipeOpening) {
+          const clamped = Math.max(0, Math.min(w, dx));
+          profileDrawer.style.transform = `translate3d(${(-100 + (clamped / w) * 100).toFixed(2)}%, 0, 0)`;
+          drawerBackdrop.classList.add("open"); document.body.classList.add("drawer-locked"); drawerBackdrop.style.opacity = String(Math.min(1, clamped / w));
+        } else if (isDrawerSwiping) {
+          const clamped = Math.max(-w, Math.min(0, dx));
+          profileDrawer.style.transform = `translate3d(${((clamped / w) * 100).toFixed(2)}%, 0, 0)`;
+          drawerBackdrop.style.opacity = String(Math.max(0, 1 + clamped / w));
+        }
+      }, { passive: true });
+      function finishTouchGesture(endX) {
+        drawerBackdrop.style.opacity = ""; const wasLockedX = gestureAxis === "x"; gestureAxis = null;
+        if (isEdgeSwipeOpening) { isEdgeSwipeOpening = false; profileDrawer.classList.remove("dragging"); profileDrawer.style.transform = ""; if (wasLockedX && endX - touchStartX > 65) openDrawer(); else closeDrawer(); }
+        else if (isDrawerSwiping) { isDrawerSwiping = false; profileDrawer.classList.remove("dragging"); profileDrawer.style.transform = ""; if (wasLockedX && endX - touchStartX < -65) closeDrawer(); else if (profileDrawer.classList.contains("open")) openDrawer(); }
+      }
+      document.addEventListener("touchend", (e) => {
+        if (isEdgeSwipeOpening || isDrawerSwiping || gestureAxis) finishTouchGesture((e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : touchStartX);
+      }, { passive: true });
+
+      document.getElementById("brandBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      function getAvatarMap() { try { const m = JSON.parse(safeGet(AVATAR_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; } }
+      function setUserAvatarDataUrl(u, d) { const k = (u || "guest").toLowerCase(), m = getAvatarMap(); if (d) m[k] = d; else delete m[k]; safeSet(AVATAR_KEY, JSON.stringify(m)); }
+      function getBannerMap() { try { const m = JSON.parse(safeGet(BANNER_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; } }
+      function setUserBannerDataUrl(u, d) { const k = (u || "guest").toLowerCase(), m = getBannerMap(); if (d) m[k] = d; else delete m[k]; safeSet(BANNER_KEY, JSON.stringify(m)); }
+      function applyBannerForUser(u) {
+        const b = getBannerMap()[(u || "guest").toLowerCase()];
+        if (b && typeof b === "string") { htmlEl.style.setProperty("--banner-bg-image", `url("${b}")`); clearBannerBtn.style.display = "inline-flex"; }
+        else { htmlEl.style.setProperty("--banner-bg-image", "none"); clearBannerBtn.style.display = "none"; }
+      }
+      function getProfileMetaMap() { try { const m = JSON.parse(safeGet(PROFILE_META_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; } }
+      function setProfileMeta(k, o) { const m = getProfileMetaMap(); m[(k || "guest").toLowerCase()] = o; safeSet(PROFILE_META_KEY, JSON.stringify(m)); }
+
+      function updateProfileCard(userObj) {
+        const baseKey = (userObj?.username || "guest").toLowerCase(), metaMap = getProfileMetaMap();
+        const customMeta = metaMap[baseKey] || Object.values(metaMap).find((m) => (m?.username || "").toLowerCase() === baseKey) || {};
+        const displayName = customMeta.displayName || (userObj ? userObj.displayName : "Guest"), username = customMeta.username || (userObj ? userObj.username : "guest");
+        const role = userObj ? userObj.role : "Visitor", bio = customMeta.bio || userObj?.bio || (userObj ? "Member of AGO'S BLACKHOLE DOMAIN." : "Exploring AGO'S BLACKHOLE DOMAIN — novels, fan arts & live updates.");
+        const avatarEl = document.getElementById("profAvatar"), initial = (displayName || "G").charAt(0).toUpperCase();
+        const savedAvatar = getAvatarMap()[baseKey] || getAvatarMap()[username.toLowerCase()];
+        document.getElementById("profDisplayName").textContent = displayName; document.getElementById("profUsername").textContent = "@" + username;
+        document.getElementById("profRole").textContent = role; document.getElementById("profBio").textContent = bio;
+        document.getElementById("profVerifiedBadge").style.display = userObj && userObj.canEdit !== false ? "inline-flex" : "none";
+        if (userObj) userBadge.textContent = "👤 " + displayName;
+        if (savedAvatar && typeof savedAvatar === "string") { avatarEl.innerHTML = `<img src="${escAttr(savedAvatar)}" alt="${escAttr(displayName)}" />`; headerAvatarBtn.innerHTML = `<img src="${escAttr(savedAvatar)}" alt="${escAttr(displayName)}" />`; }
+        else { avatarEl.textContent = initial; headerAvatarBtn.textContent = initial; }
+        applyBannerForUser(baseKey);
+      }
+
+      const editProfileModal = document.getElementById("editProfileModal"), editProfileForm = document.getElementById("editProfileForm"), profNameInp = document.getElementById("profNameInp"), profUserInp = document.getElementById("profUserInp"), profBioInp = document.getElementById("profBioInp"), editProfileError = document.getElementById("editProfileError");
+      function openProfileEditor(focusField) {
+        editProfileError.style.display = "none";
+        profNameInp.value = document.getElementById("profDisplayName").textContent.trim();
+        profUserInp.value = document.getElementById("profUsername").textContent.replace(/^@/, "").trim();
+        profBioInp.value = document.getElementById("profBio").textContent.trim();
+        editProfileModal.classList.add("open");
+        const el = { name: profNameInp, user: profUserInp, bio: profBioInp }[focusField] || profNameInp;
+        setTimeout(() => { if (el) { el.focus(); el.select?.(); } }, 40);
+      }
+      document.getElementById("openEditProfileBtn").addEventListener("click", () => openProfileEditor("name"));
+      document.getElementById("inlineEditNameBtn").addEventListener("click", (e) => { e.stopPropagation(); openProfileEditor("name"); });
+      document.getElementById("inlineEditUserBtn").addEventListener("click", (e) => { e.stopPropagation(); openProfileEditor("user"); });
+      document.getElementById("inlineEditBioBtn").addEventListener("click", (e) => { e.stopPropagation(); openProfileEditor("bio"); });
+      document.getElementById("closeEditProfileBtn").addEventListener("click", () => editProfileModal.classList.remove("open"));
+      editProfileModal.addEventListener("click", (e) => { if (e.target === editProfileModal) editProfileModal.classList.remove("open"); });
+
+      editProfileForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newName = (profNameInp.value || "").trim(), newUser = (profUserInp.value || "").trim().toLowerCase().replace(/^@/, ""), newBio = (profBioInp.value || "").trim();
+        if (!newName) { editProfileError.textContent = "Display name cannot be empty."; editProfileError.style.display = "block"; return; }
+        if (!/^[a-z0-9_]{2,20}$/.test(newUser)) { editProfileError.textContent = "Username must be 2-20 letters, numbers, or underscores."; editProfileError.style.display = "block"; return; }
+        editProfileError.style.display = "none";
+        let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const sessionKey = (activeUser?.username || "guest").toLowerCase();
+        setProfileMeta(sessionKey, { displayName: newName, username: newUser, bio: newBio });
+        if (activeUser) { activeUser.displayName = newName; activeUser.username = newUser; activeUser.bio = newBio; safeSet(SESSION_KEY, JSON.stringify(activeUser)); }
+        updateProfileCard(activeUser); editProfileModal.classList.remove("open");
+      });
+
+      function getBgConfig() { try { return { ...DEFAULT_BG, ...(JSON.parse(safeGet(BG_KEY) || "null") || {}) }; } catch { return { ...DEFAULT_BG }; } }
+      function applyBubbleCountLimit(maxCount) { const limit = Number(maxCount || 0); document.querySelectorAll("main > section .grid").forEach((g) => Array.from(g.querySelectorAll(".card")).forEach((c, i) => c.classList.toggle("bubble-hidden-by-count", limit > 0 && i >= limit))); }
+      function hexToRgbTuple(hex, fallbackHex) { const clean = /^#[0-9a-fA-F]{6}$/.test(hex || "") ? hex : fallbackHex; const n = parseInt(clean.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+      function shadeHexColor(hex, pct) { const [r0, g0, b0] = hexToRgbTuple(hex, "#8b5cf6"), f = Math.max(-0.85, Math.min(0.85, (Number(pct) || 0) / 100)); const adj = (c) => f >= 0 ? Math.round(c + (255 - c) * f) : Math.round(c * (1 + f)); const h = (n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0"); return `#${h(adj(r0))}${h(adj(g0))}${h(adj(b0))}`; }
+      function applyOverlayAlphaVar(alphaPct) { const a = Math.max(0, Math.min(0.95, (Number(alphaPct ?? 52)) / 100)), isLight = htmlEl.getAttribute("data-theme") === "light"; const baseHex = /^#[0-9a-fA-F]{6}$/.test(htmlEl.style.getPropertyValue("--bg-main").trim()) ? htmlEl.style.getPropertyValue("--bg-main").trim() : (isLight ? "#f6f7fb" : "#09090d"); const [r, g, b] = hexToRgbTuple(baseHex, isLight ? "#f6f7fb" : "#09090d"); htmlEl.style.setProperty("--bg-overlay", `rgba(${r}, ${g}, ${b}, ${a.toFixed(2)})`); }
+      function updateBubbleRgbaVar() { const alphaPct = parseFloat(htmlEl.style.getPropertyValue("--bubble-alpha") || "55"), alpha = Math.max(0, Math.min(1, (isNaN(alphaPct) ? 55 : alphaPct) / 100)), isLight = htmlEl.getAttribute("data-theme") === "light"; const customBg = htmlEl.style.getPropertyValue("--bubble-bg").trim(), baseHex = /^#[0-9a-fA-F]{6}$/.test(customBg) ? customBg : (isLight ? "#ffffff" : "#12121a"); const [r, g, b] = hexToRgbTuple(baseHex, isLight ? "#ffffff" : "#12121a"); htmlEl.style.setProperty("--bubble-bg-rgba", `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`); }
+
+      function applyBgConfig(cfg) {
+        const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, ""), dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
+        const hdrUrl = (cfg.headerBg || "").trim().replace(/"/g, ""), ftrUrl = (cfg.footerBg || "").trim().replace(/"/g, ""), hUrl = (cfg.heroBg || "").trim().replace(/"/g, "");
+        const rawAccent = /^#[0-9a-fA-F]{6}$/.test(cfg.accent || "") ? cfg.accent : DEFAULT_BG.accent, accent = shadeHexColor(rawAccent, cfg.accentShade || 0);
+        const mainRaw = /^#[0-9a-fA-F]{6}$/.test(cfg.bgMain || "") ? cfg.bgMain : "", cardRaw = /^#[0-9a-fA-F]{6}$/.test(cfg.bgCard || "") ? cfg.bgCard : "", sShade = Number(cfg.surfaceShade || 0);
+        const isLight = htmlEl.getAttribute("data-theme") === "light";
+        if (mainRaw || sShade !== 0) htmlEl.style.setProperty("--bg-main", shadeHexColor(mainRaw || (isLight ? "#f6f7fb" : "#09090d"), sShade)); else htmlEl.style.removeProperty("--bg-main");
+        if (cardRaw || sShade !== 0) htmlEl.style.setProperty("--bg-card", shadeHexColor(cardRaw || (isLight ? "#ffffff" : "#12121a"), sShade)); else htmlEl.style.removeProperty("--bg-card");
+        htmlEl.style.setProperty("--header-bg-image", hdrUrl ? `url("${hdrUrl}")` : "none");
+        htmlEl.style.setProperty("--footer-bg-image", ftrUrl ? `url("${ftrUrl}")` : "none");
+        htmlEl.style.setProperty("--hero-bg-image", hUrl ? `url("${hUrl}")` : "none");
+        htmlEl.style.setProperty("--hero-title-size", `${Number(cfg.heroTitleSize || DEFAULT_BG.heroTitleSize)}px`);
+        htmlEl.style.setProperty("--hero-desc-size", `${Number(cfg.heroDescSize || DEFAULT_BG.heroDescSize)}px`);
+        htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`); htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`); syncDeviceBackground();
+        htmlEl.style.setProperty("--bg-size-mode", cfg.fitMode || DEFAULT_BG.fitMode); htmlEl.style.setProperty("--bg-pos-mode", cfg.posMode || DEFAULT_BG.posMode);
+        htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`); htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+        htmlEl.style.setProperty("--accent", accent);
+        htmlEl.style.setProperty("--hf-outline-color", /^#[0-9a-fA-F]{6}$/.test(cfg.hfOutlineColor || "") ? cfg.hfOutlineColor : accent);
+        htmlEl.style.setProperty("--radius-card", `${Number(cfg.radius ?? DEFAULT_BG.radius)}px`);
+        applyOverlayAlphaVar(cfg.bgOverlayAlpha ?? DEFAULT_BG.bgOverlayAlpha);
+        htmlEl.style.setProperty("--bubble-alpha", `${Number(cfg.bubbleAlpha ?? DEFAULT_BG.bubbleAlpha)}%`);
+        htmlEl.style.setProperty("--bubble-blur", `${Number(cfg.bubbleBlur ?? DEFAULT_BG.bubbleBlur)}px`);
+        htmlEl.style.setProperty("--bubble-font", cfg.bubbleFont || DEFAULT_BG.bubbleFont);
+        htmlEl.style.setProperty("--bubble-font-size", `${Number(cfg.bubbleFontSize || DEFAULT_BG.bubbleFontSize)}px`);
+        const bBgRaw = /^#[0-9a-fA-F]{6}$/.test(cfg.bubbleBg || "") ? cfg.bubbleBg : "";
+        if (bBgRaw) htmlEl.style.setProperty("--bubble-bg", shadeHexColor(bBgRaw, cfg.bubbleShade || 0)); else htmlEl.style.removeProperty("--bubble-bg");
+        if (/^#[0-9a-fA-F]{6}$/.test(cfg.bubbleText || "")) htmlEl.style.setProperty("--bubble-text", cfg.bubbleText); else htmlEl.style.removeProperty("--bubble-text");
+        applyBubbleCountLimit(cfg.bubbleCount || 0); updateBubbleRgbaVar();
+        const expBar = document.getElementById("explorerBar"); if (expBar) expBar.classList.toggle("hidden-by-design", cfg.showExplorer === false);
+      }
+      applyBgConfig(getBgConfig());
+
+      const savedDraft = safeGet(STORAGE_KEY) || safeGet(LEGACY_STORAGE_KEY);
+      if (savedDraft) {
+        const mainEl = document.querySelector(".layout main"), sideSlotsEl = document.getElementById("sideSlotsContainer"), drawerSlotsEl = document.getElementById("drawerSlotsContainer");
+        try {
+          const temp = document.createElement("div"); temp.innerHTML = savedDraft;
+          const dMain = temp.querySelector("main"), dSideSlots = temp.querySelector("#sideSlotsContainer"), dDrawerSlots = temp.querySelector("#drawerSlotsContainer");
+          if (dMain && mainEl) {
+            const trackerClone = mainEl.querySelector("#roadmapTracker")?.cloneNode(true);
+            mainEl.innerHTML = dMain.innerHTML;
+            if (!mainEl.querySelector("#roadmapTracker") && trackerClone) { const exp = mainEl.querySelector("#explorerBar"); if (exp && exp.nextSibling) mainEl.insertBefore(trackerClone, exp.nextSibling); }
+          }
+          const savedSide = safeGet(STORAGE_KEY + "_side");
+          if (savedSide && sideSlotsEl) sideSlotsEl.innerHTML = savedSide; else if (dSideSlots && sideSlotsEl && dSideSlots.children.length >= 3) sideSlotsEl.innerHTML = dSideSlots.innerHTML;
+          if (dDrawerSlots && drawerSlotsEl && dDrawerSlots.children.length >= 2) drawerSlotsEl.innerHTML = dDrawerSlots.innerHTML;
+        } catch {}
+      }
+
+      document.getElementById("restoreSideSlotsBtn")?.addEventListener("click", () => { document.getElementById("sideSlotsContainer").innerHTML = DEFAULT_SIDE_SLOTS_HTML; attachAdminControls(); saveDraft(); });
+      document.getElementById("restoreDrawerSlotsBtn")?.addEventListener("click", () => { document.getElementById("drawerSlotsContainer").innerHTML = DEFAULT_DRAWER_SLOTS_HTML; attachAdminControls(); saveDraft(); });
+
+      function applySearchAndFilters() {
+        const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+        let anyVisibleSection = false;
+        document.querySelectorAll("main > section").forEach((sec) => {
+          if (activeSectionFilter !== "all" && activeSectionFilter !== sec.id) { sec.classList.add("filtered-out"); return; }
+          let vis = 0;
+          sec.querySelectorAll(".card").forEach((c) => { const m = !q || c.textContent.toLowerCase().includes(q); c.classList.toggle("filtered-out", !m); if (m) vis++; });
+          if (q && vis === 0) sec.classList.add("filtered-out"); else { sec.classList.remove("filtered-out"); anyVisibleSection = true; }
+        });
+        const emptyMsg = document.getElementById("emptyFilterMsg"); if (emptyMsg) emptyMsg.style.display = anyVisibleSection ? "none" : "block";
+      }
+
+      function bindExplorerEvents() {
+        const searchInp = document.getElementById("searchInput"), clearBtn = document.getElementById("clearSearchBtn"), chips = document.querySelectorAll("#filterChips .chip-btn");
+        searchInp?.addEventListener("input", applySearchAndFilters);
+        clearBtn?.addEventListener("click", () => { if (searchInp) searchInp.value = ""; activeSectionFilter = "all"; chips.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all")); applySearchAndFilters(); });
+        chips.forEach((btn) => btn.addEventListener("click", () => { activeSectionFilter = btn.dataset.filter || "all"; chips.forEach((b) => b.classList.toggle("active", b === btn)); applySearchAndFilters(); }));
+      }
+      bindExplorerEvents();
+
+      document.querySelector(".layout main").addEventListener("click", (e) => {
+        const img = e.target.closest("img.card-img"); if (!img) return;
+        openMediaLightbox({ src: img.src, caption: img.closest(".card")?.querySelector("h3")?.textContent || "Artwork Preview" });
+      });
+
+      function updateThemeBtn() { toggleBtn.textContent = htmlEl.getAttribute("data-theme") === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"; }
+      toggleBtn.addEventListener("click", () => {
+        htmlEl.setAttribute("data-theme", htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        updateThemeBtn(); applyBgConfig(getBgConfig());
+        if (bgModal.classList.contains("open")) syncDesignModal(getBgConfig());
+      });
+      updateThemeBtn();
+
+      function applyEditingMode(isOn) {
+        const active = Boolean(isOn && currentCanEdit);
+        document.body.classList.toggle("is-admin", active); adminToggle.classList.toggle("active", active);
+        adminToggle.textContent = active ? "✅ Editing: ON" : "✏️ Editing: OFF";
+        if (active) { attachAdminControls(); renderRoadmapBars(); }
+      }
+      function applyUserSession(userObj) {
+        currentUser = userObj;
+        updateProfileCard(userObj);
+        if (userObj) {
+          safeSet(SESSION_KEY, JSON.stringify(userObj)); userBadge.textContent = "👤 " + userObj.displayName; userBadge.classList.add("visible");
+          authActionBtn.textContent = "Sign Out"; currentCanEdit = userObj.canEdit !== false; adminToggle.classList.toggle("can-edit-visible", currentCanEdit);
+          document.getElementById("adminBarText").textContent = "Editing ON (" + userObj.displayName + ")"; applyEditingMode(currentCanEdit); hideAuthGate();
+        } else {
+          safeRemove(SESSION_KEY); currentCanEdit = false; userBadge.classList.remove("visible"); authActionBtn.textContent = "Sign In";
+          adminToggle.classList.remove("can-edit-visible"); applyEditingMode(false);
+        }
+      }
+      safeRemove(SESSION_KEY); updateProfileCard(null);
+
+      let currentUser = null;
+      function showMsg(el, text) { authError.style.display = authSuccess.style.display = "none"; el.textContent = text; el.style.display = "block"; }
+      async function sessionToUser(u) {
+        let role = "member";
+        const { data } = await sb.from("profiles").select("role").eq("id", u.id).maybeSingle();
+        if (data?.role) role = data.role;
+        const name = (u.email || "user").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 20);
+        const canEdit = role === "owner" || role === "editor";
+        return { username: name, displayName: u.user_metadata?.full_name || name, role: role === "owner" ? "Owner" : (canEdit ? "Editor" : "Member"), bio: "", canEdit };
+      }
+      function readForm() {
+        if (!sb) { showMsg(authError, "تسجيل الدخول لسه متفعلش: ضيف بيانات Supabase في الملف."); return null; }
+        const email = loginEmailInp.value.trim(), password = loginPassInp.value;
+        if (!email) { showMsg(authError, "اكتب الإيميل."); return null; }
+        return { email, password };
+      }
+      async function handleLogin() {
+        const f = readForm(); if (!f) return;
+        const { error } = await sb.auth.signInWithPassword(f);
+        if (error) showMsg(authError, "تعذر الدخول. راجع الإيميل وكلمة السر، وتأكد إن الإيميل متأكد."); else loginPassInp.value = "";
+      }
+      async function handleRegister() {
+        const f = readForm(); if (!f) return;
+        if (f.password.length < 8) return showMsg(authError, "كلمة السر لازم 8 حروف على الأقل.");
+        const { error } = await sb.auth.signUp({ ...f, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) showMsg(authError, error.message); else showMsg(authSuccess, "راجع إيميلك لتأكيد الحساب.");
+      }
+      async function handleRecover() {
+        const f = readForm(); if (!f) return;
+        const { error } = await sb.auth.resetPasswordForEmail(f.email, { redirectTo: location.origin + location.pathname });
+        if (error) showMsg(authError, error.message); else showMsg(authSuccess, "لو الإيميل مسجل هيوصلك رابط تغيير كلمة السر.");
+      }
+      async function handleGoogleSignIn() {
+        if (!sb) return showMsg(authError, "تسجيل الدخول لسه متفعلش: ضيف بيانات Supabase في الملف.");
+        const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+        if (error) showMsg(authError, error.message);
+      }
+      doLoginBtn.addEventListener("click", handleLogin);
+      loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+      document.getElementById("doRegisterBtn").addEventListener("click", handleRegister);
+      document.getElementById("doRecoverBtn").addEventListener("click", handleRecover);
+      document.getElementById("googleSignInBtn").addEventListener("click", handleGoogleSignIn);
+      document.getElementById("continueGuestBtn").addEventListener("click", hideAuthGate);
+      authActionBtn.addEventListener("click", async () => { if (currentUser) { await sb?.auth.signOut(); applyUserSession(null); } else showAuthGate(); });
+      if (sb) sb.auth.onAuthStateChange((event, session) => {
+        // setTimeout: Supabase calls must not run inside this callback
+        setTimeout(async () => {
+          if (event === "PASSWORD_RECOVERY") {
+            const p = prompt("اكتب كلمة السر الجديدة (8 حروف على الأقل):");
+            if (p && p.length >= 8) { const { error } = await sb.auth.updateUser({ password: p }); alert(error ? error.message : "تم تغيير كلمة السر."); }
+          }
+          applyUserSession(session ? await sessionToUser(session.user) : null);
+        }, 0);
+      });
+      adminToggle.addEventListener("click", () => { if (currentCanEdit) applyEditingMode(!document.body.classList.contains("is-admin")); });
+      document.getElementById("clearCacheFixBtn")?.addEventListener("click", () => location.reload());
+
+      // ===== النشر والمزامنة =====
+      async function uploadEmbeddedMedia(text) {
+        const found = [...new Set(text.match(/data:(image|video)\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g) || [])];
+        for (const dataUrl of found) {
+          const blob = await (await fetch(dataUrl)).blob();
+          const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${blob.type.split("/")[1].split("+")[0]}`;
+          const { error } = await sb.storage.from("media").upload(path, blob, { contentType: blob.type });
+          if (error) throw error;
+          text = text.split(dataUrl).join(sb.storage.from("media").getPublicUrl(path).data.publicUrl);
+        }
+        return text;
+      }
+      async function publishSite() {
+        if (!sb || !currentCanEdit) return alert("لازم تسجل دخول كمالك أو محرر.");
+        saveDraft();
+        const raw = JSON.stringify({ html: safeGet(STORAGE_KEY), side: safeGet(STORAGE_KEY + "_side"), roadmap: getRoadmapData(), bg: getBgConfig() });
+        if (raw.includes("blob:")) return alert("فيه فيديو مختار من الجهاز. استخدم رابط فيديو بدله وبعدين انشر.");
+        if (!confirm("نشر التعديلات لكل الزوار؟")) return;
+        try {
+          const data = JSON.parse(await uploadEmbeddedMedia(raw)), stamp = new Date().toISOString();
+          const { error } = await sb.from("site_content").upsert({ id: 1, data, updated_at: stamp });
+          if (error) throw error;
+          writeContent(data); safeRemove(DIRTY_KEY); safeRemove(REMOTE_VER_KEY);
+          alert("تم النشر ✅"); location.reload();
+        } catch (err) { alert("فشل النشر: " + err.message); }
+      }
+      function writeContent(d) {
+        if (d.html) safeSet(STORAGE_KEY, d.html);
+        if (d.side != null) safeSet(STORAGE_KEY + "_side", d.side);
+        if (d.roadmap) safeSet(ROADMAP_KEY, JSON.stringify(d.roadmap));
+        if (d.bg) safeSet(BG_KEY, JSON.stringify(d.bg));
+      }
+      async function pullPublished() {
+        if (!sb || safeGet(DIRTY_KEY)) return;
+        const { data: row } = await sb.from("site_content").select("data, updated_at").eq("id", 1).maybeSingle();
+        if (!row || safeGet(REMOTE_VER_KEY) === row.updated_at) return;
+        writeContent(row.data); safeSet(REMOTE_VER_KEY, row.updated_at);
+        try { if (localStorage.getItem(REMOTE_VER_KEY) === row.updated_at) location.reload(); } catch {}
+      }
+      document.getElementById("publishBtn").addEventListener("click", publishSite);
+      pullPublished();
+
+      document.getElementById("pickAvatarBtn").addEventListener("click", () => openGalleryFor("__PROFILE_AVATAR__"));
+      document.getElementById("pickBannerBtn").addEventListener("click", () => openGalleryFor("__PROFILE_BANNER__"));
+      clearBannerBtn.addEventListener("click", () => { let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {} setUserBannerDataUrl(activeUser?.username || "guest", ""); applyBannerForUser(activeUser?.username || "guest"); });
+
+      document.getElementById("openControlPanelBtn").addEventListener("click", () => {
+        document.getElementById("backupJsonArea").value = JSON.stringify({ bg: getBgConfig(), roadmap: getRoadmapData(), profileMeta: getProfileMetaMap(), draftHtml: safeGet(STORAGE_KEY) || null }, null, 2);
+        controlPanelModal.classList.add("open");
+      });
+      document.getElementById("closeControlPanelBtn").addEventListener("click", () => controlPanelModal.classList.remove("open"));
+      document.getElementById("exportSettingsBtn").addEventListener("click", async () => { const t = document.getElementById("backupJsonArea").value.trim(); if (!t) return; try { await navigator.clipboard.writeText(t); alert("Settings JSON copied!"); } catch { prompt("Copy settings JSON:", t); } });
+      document.getElementById("importSettingsBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("backupJsonArea").value.trim());
+          if (parsed.bg) { const m = { ...DEFAULT_BG, ...parsed.bg }; safeSet(BG_KEY, JSON.stringify(m)); applyBgConfig(m); }
+          if (Array.isArray(parsed.roadmap)) safeSet(ROADMAP_KEY, JSON.stringify(parsed.roadmap));
+          if (typeof parsed.draftHtml === "string" && parsed.draftHtml.trim()) safeSet(STORAGE_KEY, parsed.draftHtml);
+          safeRemove(STORAGE_KEY + "_side"); safeSet(DIRTY_KEY, "1");
+          alert("Settings imported! Reloading..."); location.reload();
+        } catch { alert("Invalid JSON format."); }
+      });
+
+      function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
+      galleryPickerInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file || !galleryTargetInputId) return;
+        if (file.type && file.type.startsWith("video/")) { const inp = document.getElementById(galleryTargetInputId); if (inp) inp.value = URL.createObjectURL(file); galleryPickerInput.accept = "image/*,video/*"; return; }
+        galleryPickerInput.accept = "image/*,video/*";
+        if (galleryTargetInputId === "__HEADER_BG__" || galleryTargetInputId === "headerBgInp") { cropImageToTarget(file, document.getElementById("mainHeader"), 0.85, (c) => { const cfg = { ...getBgConfig(), headerBg: c }; safeSet(BG_KEY, JSON.stringify(cfg)); safeSet(DIRTY_KEY, "1"); applyBgConfig(cfg); const i = document.getElementById("headerBgInp"); if (i) i.value = c; }, 1440, 160, 6, "خلفية الهيدر"); return; }
+        if (galleryTargetInputId === "__FOOTER_BG__" || galleryTargetInputId === "footerBgInp") { cropImageToTarget(file, document.getElementById("mainFooter"), 0.85, (c) => { const cfg = { ...getBgConfig(), footerBg: c }; safeSet(BG_KEY, JSON.stringify(cfg)); safeSet(DIRTY_KEY, "1"); applyBgConfig(cfg); const i = document.getElementById("footerBgInp"); if (i) i.value = c; }, 1440, 220, 6, "خلفية الفوتر"); return; }
+        if (galleryTargetInputId === "heroBgInp") { cropImageToTarget(file, document.getElementById("heroSection"), 0.85, (c) => { const i = document.getElementById("heroBgInp"); if (i) i.value = c; htmlEl.style.setProperty("--hero-bg-image", `url("${c}")`); }, 1200, 360, 3.33, "بانر الهيرو"); return; }
+        if (galleryTargetInputId === "__PROFILE_AVATAR__") { cropImageToTarget(file, document.getElementById("profAvatar"), 0.86, (c) => { let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {} setUserAvatarDataUrl(activeUser?.username || "guest", c); updateProfileCard(activeUser); }, 512, 512, 1, "صورة البروفايل (مربع 1:1)"); return; }
+        if (galleryTargetInputId === "__PROFILE_BANNER__") { cropImageToTarget(file, document.getElementById("profileBanner"), 0.85, (c) => { let activeUser = null; try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {} setUserBannerDataUrl(activeUser?.username || "guest", c); applyBannerForUser(activeUser?.username || "guest"); }, 1200, 400, 3, "بانر البروفايل (3:1)"); return; }
+        if (galleryTargetInputId === "inpImg") { const refEl = editContext?.targetEl?.querySelector("img.card-img") || document.querySelector(".card img.card-img"); cropImageToTarget(file, refEl, 0.84, (c) => { const i = document.getElementById("inpImg"); if (i) i.value = c; }, 800, 450, 1.7778, "صورة الكارت (16:9)"); return; }
+        compressImageDataUrl(file, 1280, 0.84, (d) => { const i = document.getElementById(galleryTargetInputId); if (i) { i.value = d; if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") applyBgConfig({ ...getBgConfig(), mobile: document.getElementById("bgMobileInp").value, desktop: document.getElementById("bgDesktopInp").value, fitMode: bgFitSel.value, posMode: bgPosSel.value }); } });
+      });
+
+      document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
+      document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
+      document.getElementById("headerBgQuickBtn")?.addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("__HEADER_BG__"); });
+      document.getElementById("footerBgQuickBtn")?.addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("__FOOTER_BG__"); });
+      document.getElementById("pickHeaderBgBtn")?.addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("headerBgInp"); });
+      document.getElementById("pickFooterBgBtn")?.addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("footerBgInp"); });
+      document.getElementById("clearHeaderBgBtn")?.addEventListener("click", () => { const el = document.getElementById("headerBgInp"); if (el) el.value = ""; const cfg = { ...getBgConfig(), headerBg: "" }; safeSet(BG_KEY, JSON.stringify(cfg)); safeSet(DIRTY_KEY, "1"); applyBgConfig(cfg); });
+      document.getElementById("clearFooterBgBtn")?.addEventListener("click", () => { const el = document.getElementById("footerBgInp"); if (el) el.value = ""; const cfg = { ...getBgConfig(), footerBg: "" }; safeSet(BG_KEY, JSON.stringify(cfg)); safeSet(DIRTY_KEY, "1"); applyBgConfig(cfg); });
+      document.getElementById("pickCardImgBtn").addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("inpImg"); });
+      document.getElementById("pickCardVideoBtn").addEventListener("click", () => { galleryPickerInput.accept = "video/*"; openGalleryFor("inpVideo"); });
+
+      cardRadiusRange.addEventListener("input", () => { cardRadiusVal.textContent = cardRadiusRange.value; });
+      cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
+      sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
+      bubbleCountRange.addEventListener("input", () => { bubbleCountVal.textContent = bubbleCountRange.value; applyBubbleCountLimit(Number(bubbleCountRange.value)); });
+      bubbleShowAllBtn.addEventListener("click", () => { bubbleCountRange.value = "24"; bubbleCountVal.textContent = "All"; applyBubbleCountLimit(0); });
+
+      function addNewBubbleToActiveSection(openEditorAfter = false) {
+        let targetGrid = (activeSectionFilter && activeSectionFilter !== "all") ? document.querySelector(`#${activeSectionFilter} .grid`) : null;
+        if (!targetGrid) targetGrid = document.querySelector("main > section:not(.filtered-out) .grid") || document.querySelector("main > section .grid");
+        if (!targetGrid) return null;
+        const idx = targetGrid.querySelectorAll(".card").length + 1, c = document.createElement("div");
+        c.className = "card"; c.innerHTML = buildCardHTML(`New Bubble #${idx}`, "Added bubble card — edit content or media anytime.", "New Bubble", "", "");
+        targetGrid.appendChild(c); attachAdminControls(); saveDraft(); applySearchAndFilters();
+        const currentVal = Number(bubbleCountRange?.value || 24); applyBubbleCountLimit(currentVal < 24 ? currentVal : 0);
+        c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (openEditorAfter) openCardEditor("edit", targetGrid.closest("section")?.id || "novels-art", c);
+        return c;
+      }
+      document.getElementById("quickAddBubbleBtn").addEventListener("click", () => addNewBubbleToActiveSection(false));
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-section-bubble]"); if (!btn) return; e.preventDefault();
+        const secId = btn.getAttribute("data-section-bubble"), grid = document.getElementById("grid-" + secId); if (!grid) return;
+        const idx = grid.querySelectorAll(".card").length + 1, c = document.createElement("div");
+        c.className = "card"; c.innerHTML = buildCardHTML(`New Bubble #${idx}`, "Added bubble card — edit content or media anytime.", "New Bubble", "", "");
+        grid.appendChild(c); attachAdminControls(); saveDraft(); applySearchAndFilters();
+        const currentVal = Number(bubbleCountRange?.value || 24); applyBubbleCountLimit(currentVal < 24 ? currentVal : 0);
+        c.scrollIntoView({ behavior: "smooth", block: "nearest" }); openCardEditor("edit", secId, c);
+      });
+
+      if (bubbleAlphaRangeEl) bubbleAlphaRangeEl.addEventListener("input", () => { if (bubbleAlphaValEl) bubbleAlphaValEl.textContent = bubbleAlphaRangeEl.value; htmlEl.style.setProperty("--bubble-alpha", `${bubbleAlphaRangeEl.value}%`); updateBubbleRgbaVar(); });
+      if (bubbleBlurRangeEl) bubbleBlurRangeEl.addEventListener("input", () => { if (bubbleBlurValEl) bubbleBlurValEl.textContent = bubbleBlurRangeEl.value; htmlEl.style.setProperty("--bubble-blur", `${bubbleBlurRangeEl.value}px`); });
+      bubbleFontSizeRange.addEventListener("input", () => { bubbleFontSizeVal.textContent = bubbleFontSizeRange.value; htmlEl.style.setProperty("--bubble-font-size", `${bubbleFontSizeRange.value}px`); });
+      bubbleFontSel.addEventListener("change", () => htmlEl.style.setProperty("--bubble-font", bubbleFontSel.value));
+      bubbleBgColorInp.addEventListener("input", () => { bubbleCustomColorsActive = true; htmlEl.style.setProperty("--bubble-bg", bubbleBgColorInp.value); updateBubbleRgbaVar(); });
+      bubbleTextColorInp.addEventListener("input", () => { bubbleCustomColorsActive = true; htmlEl.style.setProperty("--bubble-text", bubbleTextColorInp.value); });
+      bubbleColorAutoBtn.addEventListener("click", () => {
+        bubbleCustomColorsActive = false; if (bubbleShadeRange) bubbleShadeRange.value = "0"; if (bubbleShadeVal) bubbleShadeVal.textContent = "0";
+        const isLight = htmlEl.getAttribute("data-theme") === "light";
+        bubbleBgColorInp.value = isLight ? "#ffffff" : "#12121a"; bubbleTextColorInp.value = isLight ? "#111827" : "#f3f4f6";
+        htmlEl.style.removeProperty("--bubble-bg"); htmlEl.style.removeProperty("--bubble-text"); updateBubbleRgbaVar();
+      });
+
+      function livePreviewDesign() {
+        const liveAcc = shadeHexColor(accentColorInp.value || DEFAULT_BG.accent, Number(accentShadeRange?.value || 0));
+        htmlEl.style.setProperty("--accent", liveAcc);
+        if (!hfOutlineCustomActive) { htmlEl.style.setProperty("--hf-outline-color", liveAcc); if (hfOutlineColorInp) hfOutlineColorInp.value = liveAcc; }
+        htmlEl.style.setProperty("--radius-card", `${cardRadiusRange.value}px`); htmlEl.style.setProperty("--card-alpha", `${cardAlphaRange.value}%`); htmlEl.style.setProperty("--section-alpha", `${sectionAlphaRange.value}%`);
+        const sShade = Number(surfaceShadeRange?.value || 0), isLight = htmlEl.getAttribute("data-theme") === "light";
+        if (surfaceCustomActive || sShade !== 0) { htmlEl.style.setProperty("--bg-main", shadeHexColor(bgMainColorInp?.value || (isLight ? "#f6f7fb" : "#09090d"), sShade)); htmlEl.style.setProperty("--bg-card", shadeHexColor(bgCardColorInp?.value || (isLight ? "#ffffff" : "#12121a"), sShade)); }
+        else { htmlEl.style.removeProperty("--bg-main"); htmlEl.style.removeProperty("--bg-card"); }
+        applyOverlayAlphaVar(Number(bgOverlayAlphaRange?.value ?? 52)); htmlEl.style.setProperty("--bubble-alpha", `${Number(bubbleAlphaRangeEl?.value ?? 55)}%`);
+        const bShade = Number(bubbleShadeRange?.value || 0);
+        if (bubbleCustomColorsActive || bShade !== 0) htmlEl.style.setProperty("--bubble-bg", shadeHexColor(bubbleBgColorInp.value || (isLight ? "#ffffff" : "#12121a"), bShade)); else htmlEl.style.removeProperty("--bubble-bg");
+        updateBubbleRgbaVar();
+      }
+
+      accentColorInp.addEventListener("input", livePreviewDesign);
+      hfOutlineColorInp?.addEventListener("input", () => { hfOutlineCustomActive = true; htmlEl.style.setProperty("--hf-outline-color", hfOutlineColorInp.value); });
+      hfOutlineAutoBtn?.addEventListener("click", () => { hfOutlineCustomActive = false; const m = shadeHexColor(accentColorInp.value || DEFAULT_BG.accent, Number(accentShadeRange?.value || 0)); if (hfOutlineColorInp) hfOutlineColorInp.value = m; htmlEl.style.setProperty("--hf-outline-color", m); });
+      accentShadeRange?.addEventListener("input", () => { if (accentShadeVal) accentShadeVal.textContent = accentShadeRange.value; livePreviewDesign(); });
+      accentShadeResetBtn?.addEventListener("click", () => { if (accentShadeRange) accentShadeRange.value = "0"; if (accentShadeVal) accentShadeVal.textContent = "0"; livePreviewDesign(); });
+      bgMainColorInp?.addEventListener("input", () => { surfaceCustomActive = true; livePreviewDesign(); });
+      bgCardColorInp?.addEventListener("input", () => { surfaceCustomActive = true; livePreviewDesign(); });
+      surfaceShadeRange?.addEventListener("input", livePreviewDesign);
+      surfaceColorAutoBtn?.addEventListener("click", () => { surfaceCustomActive = false; if (surfaceShadeRange) surfaceShadeRange.value = "0"; const isLight = htmlEl.getAttribute("data-theme") === "light"; if (bgMainColorInp) bgMainColorInp.value = isLight ? "#f6f7fb" : "#09090d"; if (bgCardColorInp) bgCardColorInp.value = isLight ? "#ffffff" : "#12121a"; htmlEl.style.removeProperty("--bg-main"); htmlEl.style.removeProperty("--bg-card"); applyOverlayAlphaVar(Number(bgOverlayAlphaRange?.value ?? 52)); updateBubbleRgbaVar(); });
+      bgOverlayAlphaRange?.addEventListener("input", () => { if (bgOverlayAlphaVal) bgOverlayAlphaVal.textContent = bgOverlayAlphaRange.value; livePreviewDesign(); });
+      cardAlphaRange.addEventListener("input", livePreviewDesign); sectionAlphaRange.addEventListener("input", livePreviewDesign); cardRadiusRange.addEventListener("input", livePreviewDesign);
+      bgFitSel?.addEventListener("change", () => htmlEl.style.setProperty("--bg-size-mode", bgFitSel.value));
+      bgPosSel?.addEventListener("change", () => htmlEl.style.setProperty("--bg-pos-mode", bgPosSel.value));
+      bubbleShadeRange?.addEventListener("input", () => { if (bubbleShadeVal) bubbleShadeVal.textContent = bubbleShadeRange.value; livePreviewDesign(); });
+
+      function syncDesignModal(cfg) {
+        const isLight = htmlEl.getAttribute("data-theme") === "light";
+        if (document.getElementById("headerBgInp")) document.getElementById("headerBgInp").value = cfg.headerBg || "";
+        if (document.getElementById("footerBgInp")) document.getElementById("footerBgInp").value = cfg.footerBg || "";
+        if (document.getElementById("heroBgInp")) document.getElementById("heroBgInp").value = cfg.heroBg || "";
+        const hts = Number(cfg.heroTitleSize || DEFAULT_BG.heroTitleSize), hds = Number(cfg.heroDescSize || DEFAULT_BG.heroDescSize);
+        if (document.getElementById("heroTitleSizeRange")) document.getElementById("heroTitleSizeRange").value = String(hts);
+        if (document.getElementById("heroTitleSizeVal")) document.getElementById("heroTitleSizeVal").textContent = String(hts);
+        if (document.getElementById("heroDescSizeRange")) document.getElementById("heroDescSizeRange").value = String(hds);
+        if (document.getElementById("heroDescSizeVal")) document.getElementById("heroDescSizeVal").textContent = String(hds);
+        document.getElementById("bgMobileInp").value = cfg.mobile; document.getElementById("bgDesktopInp").value = cfg.desktop;
+        bgFitSel.value = cfg.fitMode || DEFAULT_BG.fitMode; bgPosSel.value = cfg.posMode || DEFAULT_BG.posMode;
+        accentColorInp.value = cfg.accent || DEFAULT_BG.accent;
+        hfOutlineCustomActive = /^#[0-9a-fA-F]{6}$/.test(cfg.hfOutlineColor || "");
+        if (hfOutlineColorInp) hfOutlineColorInp.value = hfOutlineCustomActive ? cfg.hfOutlineColor : (cfg.accent || DEFAULT_BG.accent);
+        cardRadiusRange.value = cfg.radius ?? DEFAULT_BG.radius; cardAlphaRange.value = cfg.cardAlpha; sectionAlphaRange.value = cfg.sectionAlpha;
+        cardRadiusVal.textContent = cardRadiusRange.value; cardAlphaVal.textContent = cfg.cardAlpha; sectionAlphaVal.textContent = cfg.sectionAlpha;
+        showExplorerChk.checked = cfg.showExplorer !== false;
+        const bAlphaVal = Number(cfg.bubbleAlpha ?? DEFAULT_BG.bubbleAlpha), bBlurVal = Number(cfg.bubbleBlur ?? DEFAULT_BG.bubbleBlur);
+        if (bubbleAlphaRangeEl) bubbleAlphaRangeEl.value = String(bAlphaVal); if (bubbleAlphaValEl) bubbleAlphaValEl.textContent = String(bAlphaVal);
+        if (bubbleBlurRangeEl) bubbleBlurRangeEl.value = String(bBlurVal); if (bubbleBlurValEl) bubbleBlurValEl.textContent = String(bBlurVal);
+        const cnt = Number(cfg.bubbleCount || 0); bubbleCountRange.value = cnt > 0 ? String(Math.min(24, cnt)) : "24"; bubbleCountVal.textContent = cnt > 0 ? String(cnt) : "All";
+        bubbleFontSel.value = cfg.bubbleFont || DEFAULT_BG.bubbleFont;
+        const fz = Number(cfg.bubbleFontSize || DEFAULT_BG.bubbleFontSize); bubbleFontSizeRange.value = String(fz); bubbleFontSizeVal.textContent = String(fz);
+        bubbleCustomColorsActive = Boolean(/^#[0-9a-fA-F]{6}$/.test(cfg.bubbleBg || "") || /^#[0-9a-fA-F]{6}$/.test(cfg.bubbleText || ""));
+        bubbleBgColorInp.value = /^#[0-9a-fA-F]{6}$/.test(cfg.bubbleBg || "") ? cfg.bubbleBg : (isLight ? "#ffffff" : "#12121a");
+        bubbleTextColorInp.value = /^#[0-9a-fA-F]{6}$/.test(cfg.bubbleText || "") ? cfg.bubbleText : (isLight ? "#111827" : "#f3f4f6");
+        if (accentShadeRange) accentShadeRange.value = String(Number(cfg.accentShade || 0)); if (accentShadeVal) accentShadeVal.textContent = String(Number(cfg.accentShade || 0));
+        if (surfaceShadeRange) surfaceShadeRange.value = String(Number(cfg.surfaceShade || 0));
+        surfaceCustomActive = Boolean(/^#[0-9a-fA-F]{6}$/.test(cfg.bgMain || "") || /^#[0-9a-fA-F]{6}$/.test(cfg.bgCard || ""));
+        if (bgMainColorInp) bgMainColorInp.value = /^#[0-9a-fA-F]{6}$/.test(cfg.bgMain || "") ? cfg.bgMain : (isLight ? "#f6f7fb" : "#09090d");
+        if (bgCardColorInp) bgCardColorInp.value = /^#[0-9a-fA-F]{6}$/.test(cfg.bgCard || "") ? cfg.bgCard : (isLight ? "#ffffff" : "#12121a");
+        const ovAl = Number(cfg.bgOverlayAlpha ?? DEFAULT_BG.bgOverlayAlpha); if (bgOverlayAlphaRange) bgOverlayAlphaRange.value = String(ovAl); if (bgOverlayAlphaVal) bgOverlayAlphaVal.textContent = String(ovAl);
+        const bSh = Number(cfg.bubbleShade || 0); if (bubbleShadeRange) bubbleShadeRange.value = String(bSh); if (bubbleShadeVal) bubbleShadeVal.textContent = String(bSh);
+      }
+
+      document.getElementById("openBgModalBtn").addEventListener("click", () => { syncDesignModal(getBgConfig()); bgModal.classList.add("open"); });
+      document.getElementById("closeBgModalBtn").addEventListener("click", () => { applyBgConfig(getBgConfig()); bgModal.classList.remove("open"); });
+      document.getElementById("resetBgBtn").addEventListener("click", () => { safeRemove(BG_KEY); applyBgConfig(DEFAULT_BG); syncDesignModal(DEFAULT_BG); });
+      document.getElementById("saveBgBtn").addEventListener("click", () => {
+        const countVal = Number(bubbleCountRange.value);
+        const cfg = {
+          mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile,
+          headerBg: (document.getElementById("headerBgInp")?.value || "").trim(),
+          footerBg: (document.getElementById("footerBgInp")?.value || "").trim(),
+          heroBg: (document.getElementById("heroBgInp")?.value || "").trim(),
+          heroTitleSize: Number(document.getElementById("heroTitleSizeRange")?.value || DEFAULT_BG.heroTitleSize),
+          heroDescSize: Number(document.getElementById("heroDescSizeRange")?.value || DEFAULT_BG.heroDescSize),
+          desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop,
+          fitMode: bgFitSel.value, posMode: bgPosSel.value, cardAlpha: Number(cardAlphaRange.value), sectionAlpha: Number(sectionAlphaRange.value),
+          accent: accentColorInp.value, accentShade: Number(accentShadeRange?.value || 0),
+          hfOutlineColor: hfOutlineCustomActive ? (hfOutlineColorInp?.value || "") : "",
+          bgMain: surfaceCustomActive ? (bgMainColorInp?.value || "") : "", bgCard: surfaceCustomActive ? (bgCardColorInp?.value || "") : "",
+          surfaceShade: Number(surfaceShadeRange?.value || 0), bgOverlayAlpha: Number(bgOverlayAlphaRange?.value ?? DEFAULT_BG.bgOverlayAlpha),
+          radius: Number(cardRadiusRange.value), showExplorer: showExplorerChk.checked,
+          bubbleAlpha: Number(document.getElementById("bubbleAlphaRange")?.value ?? DEFAULT_BG.bubbleAlpha),
+          bubbleBlur: Number(document.getElementById("bubbleBlurRange")?.value ?? DEFAULT_BG.bubbleBlur),
+          bubbleCount: countVal < 24 ? countVal : 0, bubbleFont: bubbleFontSel.value, bubbleFontSize: Number(bubbleFontSizeRange.value),
+          bubbleBg: bubbleCustomColorsActive ? bubbleBgColorInp.value : "", bubbleShade: Number(bubbleShadeRange?.value || 0),
+          bubbleText: bubbleCustomColorsActive ? bubbleTextColorInp.value : ""
+        };
+        safeSet(DIRTY_KEY, "1");
+        if (safeSet(BG_KEY, JSON.stringify(cfg))) { applyBgConfig(cfg); bgModal.classList.remove("open"); }
+      });
+
+      function attachAdminControls() {
+        document.querySelectorAll(".card").forEach((card) => {
+          if (card.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete card?")) { card.remove(); saveDraft(); } };
+          card.appendChild(t);
+        });
+        document.querySelectorAll(".side-slot, .profile-slot").forEach((slot) => {
+          if (slot.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openSlotEditor("slot-edit", slot);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete slot?")) { slot.remove(); saveDraft(); } };
+          slot.appendChild(t);
+        });
+      }
+
+      function setEditorFieldsVisibility({ tag, img, video, link, roadmap }) {
+        document.getElementById("fieldTag").style.display = tag ? "block" : "none";
+        document.getElementById("fieldImg").style.display = img ? "block" : "none";
+        document.getElementById("fieldVideo").style.display = video ? "block" : "none";
+        document.getElementById("fieldLink").style.display = link ? "block" : "none";
+        document.getElementById("fieldRoadmapExtra").style.display = roadmap ? "block" : "none";
+      }
+
+      function openCardEditor(mode, sectionId, cardEl = null) {
+        editContext = { mode, sectionId, targetEl: cardEl };
+        document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
+        setEditorFieldsVisibility({ tag: true, img: true, video: true, link: true, roadmap: false });
+        if (mode === "edit" && cardEl) {
+          document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
+          document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
+          document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
+          document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
+          document.getElementById("inpVideo").value = cardEl.querySelector("video.card-video")?.getAttribute("src") || "";
+          document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
+        } else form.reset();
+        modal.classList.add("open");
+      }
+
+      function openSlotEditor(mode, slotEl = null, containerId = "sideSlotsContainer", slotClass = "side-slot") {
+        editContext = { mode, targetEl: slotEl, containerId, slotClass };
+        document.getElementById("modalTitle").textContent = mode === "slot-add" ? "Add New Slot" : "Edit Slot";
+        setEditorFieldsVisibility({ tag: false, img: false, video: false, link: false, roadmap: false });
+        if (mode === "slot-edit" && slotEl) { document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || ""; document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || ""; }
+        else form.reset();
+        modal.classList.add("open");
+      }
+
+      function openRoadmapEditor(mode, index = -1) {
+        const list = getRoadmapData(); editContext = { mode, index };
+        document.getElementById("modalTitle").textContent = mode === "roadmap-add" ? "Add Roadmap Bar" : "Edit Roadmap Bar";
+        setEditorFieldsVisibility({ tag: false, img: false, video: false, link: false, roadmap: true });
+        if (mode === "roadmap-edit" && list[index]) {
+          document.getElementById("inpTitle").value = list[index].label || ""; document.getElementById("inpDesc").value = list[index].note || "Tracked progress item";
+          document.getElementById("inpRoadmapDate").value = list[index].date || "2026-12-29"; document.getElementById("inpRoadmapCount").value = list[index].count || "0 / 10";
+          document.getElementById("inpRoadmapPct").value = String(list[index].pct ?? 0);
+        } else {
+          form.reset(); document.getElementById("inpDesc").value = "Tracked progress item"; document.getElementById("inpRoadmapDate").value = "2026-12-29";
+          document.getElementById("inpRoadmapCount").value = "0 / 10"; document.getElementById("inpRoadmapPct").value = "25";
+        }
+        modal.classList.add("open");
+      }
+
+      document.querySelectorAll(".add-card-btn[data-section]").forEach((b) => b.addEventListener("click", () => openCardEditor("add", b.dataset.section)));
+      document.getElementById("addSideSlotBtn").addEventListener("click", () => openSlotEditor("slot-add", null, "sideSlotsContainer", "side-slot"));
+      document.getElementById("addDrawerSlotBtn").addEventListener("click", () => openSlotEditor("slot-add", null, "drawerSlotsContainer", "profile-slot"));
+      document.getElementById("addRoadmapBtn")?.addEventListener("click", () => openRoadmapEditor("roadmap-add", -1));
+      document.getElementById("editHeroBtn").addEventListener("click", () => {
+        editContext = { mode: "hero" }; document.getElementById("modalTitle").textContent = "Edit Main Header";
+        setEditorFieldsVisibility({ tag: false, img: false, video: false, link: false, roadmap: false });
+        document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent; document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
+        modal.classList.add("open");
+      });
+      document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+      function buildCardHTML(title, desc, tag, img, link, video) {
+        const imgH = img ? `<img class="card-img" src="${escAttr(img)}" alt="${escAttr(title)}" />` : "";
+        const vidH = video ? `<video class="card-video" src="${escAttr(video)}" controls playsinline preload="metadata"></video>` : "";
+        const tagH = tag ? `<span class="tag">${escHTML(tag)}</span>` : `<span></span>`;
+        const linkH = link ? `<a class="card-link" href="${escAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
+        return `<div>${vidH}${imgH}<h3>${escHTML(title)}</h3><p>${escHTML(desc)}</p></div><div class="card-footer">${tagH}${linkH}</div>`;
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("inpTitle").value.trim(), desc = document.getElementById("inpDesc").value.trim(), tag = document.getElementById("inpTag").value.trim(), img = document.getElementById("inpImg").value.trim(), video = document.getElementById("inpVideo").value.trim(), link = document.getElementById("inpLink").value.trim();
+        if (editContext.mode === "hero") { document.getElementById("heroTitle").textContent = title; document.getElementById("heroDesc").textContent = desc; }
+        else if (editContext.mode === "add") { const c = document.createElement("div"); c.className = "card"; c.innerHTML = buildCardHTML(title, desc, tag, img, link, video); document.getElementById("grid-" + editContext.sectionId).appendChild(c); }
+        else if (editContext.mode === "edit" && editContext.targetEl) editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link, video);
+        else if (editContext.mode === "slot-add") { const s = document.createElement("div"); s.className = editContext.slotClass || "side-slot"; s.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`; document.getElementById(editContext.containerId || "sideSlotsContainer").appendChild(s); }
+        else if (editContext.mode === "slot-edit" && editContext.targetEl) editContext.targetEl.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+        else if (editContext.mode === "roadmap-add" || editContext.mode === "roadmap-edit") {
+          const items = getRoadmapData(), entry = { label: title, note: desc, date: (document.getElementById("inpRoadmapDate").value || "2026-12-29").trim(), count: (document.getElementById("inpRoadmapCount").value || "0 / 10").trim(), pct: Math.max(0, Math.min(100, Number(document.getElementById("inpRoadmapPct").value || 0))) };
+          if (editContext.mode === "roadmap-add") items.push(entry); else items[editContext.index] = entry;
+          safeSet(ROADMAP_KEY, JSON.stringify(items)); safeSet(DIRTY_KEY, "1"); renderRoadmapBars();
+        }
+        attachAdminControls(); saveDraft(); modal.classList.remove("open");
+      });
+
+      function saveDraft() {
+        const layoutClone = document.querySelector(".layout").cloneNode(true);
+        layoutClone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        layoutClone.querySelectorAll(".filtered-out").forEach((el) => el.classList.remove("filtered-out"));
+        const sideClone = document.getElementById("sideSlotsContainer")?.cloneNode(true);
+        if (sideClone) { sideClone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove()); safeSet(STORAGE_KEY + "_side", sideClone.innerHTML); }
+        safeSet(STORAGE_KEY, layoutClone.innerHTML);
+        safeSet(DIRTY_KEY, "1");
+      }
+      document.getElementById("resetLocalBtn").addEventListener("click", () => { if (confirm("Reset local changes?")) { [STORAGE_KEY, STORAGE_KEY + "_side", LEGACY_STORAGE_KEY, ROADMAP_KEY, BG_KEY, REMOTE_VER_KEY, DIRTY_KEY].forEach(safeRemove); location.reload(); } });
+
+      function buildExportableHtmlString() {
+        saveDraft();
+        const cfg = getBgConfig(), d = document.documentElement.cloneNode(true);
+        const safeMobile = (cfg.mobile && (cfg.mobile.startsWith("data:") || cfg.mobile.startsWith("blob:"))) ? DEFAULT_BG.mobile : (cfg.mobile || DEFAULT_BG.mobile);
+        const safeDesktop = (cfg.desktop && (cfg.desktop.startsWith("data:") || cfg.desktop.startsWith("blob:"))) ? DEFAULT_BG.desktop : (cfg.desktop || DEFAULT_BG.desktop);
+        d.style.setProperty("--bg-mobile-url", `url("${safeMobile}")`); d.style.setProperty("--bg-desktop-url", `url("${safeDesktop}")`);
+        d.style.setProperty("--bg-active-url", window.innerWidth >= 981 ? "var(--bg-desktop-url)" : "var(--bg-mobile-url)");
+        d.style.setProperty("--bg-size-mode", cfg.fitMode || DEFAULT_BG.fitMode); d.style.setProperty("--bg-pos-mode", cfg.posMode || DEFAULT_BG.posMode);
+        d.style.setProperty("--banner-bg-image", "none"); d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`); d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+        d.style.setProperty("--accent", shadeHexColor(cfg.accent || DEFAULT_BG.accent, cfg.accentShade || 0)); d.style.setProperty("--radius-card", `${cfg.radius ?? DEFAULT_BG.radius}px`);
+        d.style.setProperty("--bubble-alpha", `${cfg.bubbleAlpha ?? DEFAULT_BG.bubbleAlpha}%`); d.style.setProperty("--bubble-blur", `${cfg.bubbleBlur ?? DEFAULT_BG.bubbleBlur}px`);
+        d.style.setProperty("--bubble-font", cfg.bubbleFont || DEFAULT_BG.bubbleFont); d.style.setProperty("--bubble-font-size", `${cfg.bubbleFontSize || DEFAULT_BG.bubbleFontSize}px`);
+        ["--bg-main", "--bg-card", "--bg-overlay", "--bubble-bg", "--bubble-text", "--bubble-bg-rgba", "--header-bg-image", "--footer-bg-image", "--hero-bg-image", "--hf-outline-color"].forEach((v) => { const val = htmlEl.style.getPropertyValue(v).trim(); if (val) d.style.setProperty(v, val); else d.style.removeProperty(v); });
+        const liveLayout = document.querySelector(".layout"), cloneLayout = d.querySelector(".layout");
+        if (liveLayout && cloneLayout) { const cleanClone = liveLayout.cloneNode(true); cleanClone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove()); cleanClone.querySelectorAll("video").forEach((v) => { if ((v.getAttribute("src") || "").startsWith("blob:")) v.removeAttribute("src"); }); cloneLayout.innerHTML = cleanClone.innerHTML; }
+        const gateEl = d.querySelector("#authGate"); if (gateEl) { gateEl.classList.add("hidden"); gateEl.removeAttribute("style"); }
+        d.querySelector("body").classList.remove("is-admin", "drawer-locked");
+        ["#profileDrawer", "#drawerBackdrop", "#mediaLightbox", "#editorModal", "#bgModal", "#controlPanelModal", "#editProfileModal"].forEach((sel) => d.querySelector(sel)?.classList.remove("open", "dragging"));
+        d.querySelector("#userBadge")?.classList.remove("visible"); if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
+        d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        return "<!DOCTYPE html>\n" + d.outerHTML;
+      }
+
+      document.getElementById("copyHtmlBtn").addEventListener("click", async () => { const full = buildExportableHtmlString(); try { await navigator.clipboard.writeText(full); alert("Updated merged HTML copied!"); } catch { prompt("Copy code:", full); } });
+      document.getElementById("downloadHtmlBtn")?.addEventListener("click", () => {
+        const full = buildExportableHtmlString(), blob = new Blob([full], { type: "text/html;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "ago-blackhole-domain-v0.9.0.html"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      document.getElementById("pickHeroBgBtn")?.addEventListener("click", () => { galleryPickerInput.accept = "image/*"; openGalleryFor("heroBgInp"); });
+      document.getElementById("clearHeroBgBtn")?.addEventListener("click", () => { const el = document.getElementById("heroBgInp"); if (el) el.value = ""; htmlEl.style.setProperty("--hero-bg-image", "none"); });
+      document.getElementById("heroTitleSizeRange")?.addEventListener("input", (e) => { const v = e.target.value; if (document.getElementById("heroTitleSizeVal")) document.getElementById("heroTitleSizeVal").textContent = v; htmlEl.style.setProperty("--hero-title-size", `${v}px`); });
+      document.getElementById("heroDescSizeRange")?.addEventListener("input", (e) => { const v = e.target.value; if (document.getElementById("heroDescSizeVal")) document.getElementById("heroDescSizeVal").textContent = v; htmlEl.style.setProperty("--hero-desc-size", `${v}px`); });
+
+      function getRoadmapData() { try { const p = JSON.parse(safeGet(ROADMAP_KEY) || "null"); return Array.isArray(p) && p.length ? p : DEFAULT_ROADMAP_DATA.slice(); } catch { return DEFAULT_ROADMAP_DATA.slice(); } }
+      function renderRoadmapBars() {
+        const list = document.getElementById("progressList"); if (!list) return;
+        const items = getRoadmapData();
+        list.innerHTML = items.map((item, idx) => `
+          <div class="progress-item">
+            <div class="progress-meta">
+              <strong>${escHTML(item.label)}</strong>
+              <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--text-muted);">
+                <span>📅 ${escHTML(item.date)} • 📊 ${escHTML(item.count)} • <strong style="color:var(--accent);">${item.pct}%</strong></span>
+                <span class="progress-controls admin-only">
+                  <button type="button" class="mini-btn mini-edit" data-rm-edit="${idx}">Edit</button>
+                  <button type="button" class="mini-btn mini-del" data-rm-del="${idx}">×</button>
+                </span>
+              </span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-pct="${item.pct}"></div></div>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-rm-edit]").forEach((btn) => { btn.onclick = () => openRoadmapEditor("roadmap-edit", Number(btn.dataset.rmEdit)); });
+        list.querySelectorAll("[data-rm-del]").forEach((btn) => { btn.onclick = () => { if (!confirm("Delete progress bar?")) return; const next = getRoadmapData().filter((_, i) => i !== Number(btn.dataset.rmDel)); safeSet(ROADMAP_KEY, JSON.stringify(next.length ? next : DEFAULT_ROADMAP_DATA)); safeSet(DIRTY_KEY, "1"); renderRoadmapBars(); }; });
+        requestAnimationFrame(() => requestAnimationFrame(() => list.querySelectorAll(".progress-fill").forEach((el) => { el.style.width = `${el.dataset.pct}%`; })));
+      }
+      document.getElementById("replayProgressBtn")?.addEventListener("click", renderRoadmapBars);
+      renderRoadmapBars();
+
+      function escHTML(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+      function escAttr(s) { return String(s).replace(/"/g, "&quot;"); }
+    })();
+  </script>
+</body>
+</html>
